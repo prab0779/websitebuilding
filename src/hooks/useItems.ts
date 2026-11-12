@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from "react";
 import { supabase } from "../lib/supabase";
 import { Item } from "../types/Item";
 
-const CACHE_KEY = "aotr_items_cache_v4";
+const CACHE_KEY = "aotr_items_cache_v5";
 const CACHE_TTL = 5 * 60 * 1000; // 5 minutes
 const BATCH_SIZE = 1000; // PostgREST default max
 
@@ -12,7 +12,14 @@ const SELECT_COLS = `
 `;
 
 function transform(data: any[]): Item[] {
-  return (data || []).map(row => ({
+  const seen = new Set<string>();
+  return (data || []).filter(row => {
+    // Guard against duplicate rows (same id or same name+category) from stale caches or re-fetches
+    const key = `${row.id}|${String(row.name).toLowerCase()}|${row.category}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  }).map(row => ({
     id: row.id,
     name: row.name,
     value: Number(row.value) || 0,
@@ -29,6 +36,16 @@ function transform(data: any[]): Item[] {
   }));
 }
 
+function dedupe(items: Item[]): Item[] {
+  const seen = new Set<string>();
+  return items.filter(i => {
+    const key = `${i.id}|${i.name.toLowerCase()}|${i.category}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
 function getCache(): Item[] | null {
   try {
     const raw = localStorage.getItem(CACHE_KEY);
@@ -38,7 +55,7 @@ function getCache(): Item[] | null {
       localStorage.removeItem(CACHE_KEY);
       return null;
     }
-    return data as Item[];
+    return dedupe(data as Item[]);
   } catch {
     localStorage.removeItem(CACHE_KEY);
     return null;
@@ -91,7 +108,7 @@ export const useItems = () => {
     setLoading(true);
     setError(null);
     try {
-      const all = await fetchAllItems();
+      const all = dedupe(await fetchAllItems());
       setCache(all);
       setItems(all);
     } catch (err) {
