@@ -887,7 +887,7 @@ export const ValueListPage: React.FC<ValueListPageProps> = ({ items }) => {
           </div>
 
           {/* Mobile cards */}
-          <div className="md:hidden" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+          <div className="flex flex-col gap-2 md:hidden">
             {pageItems.map((item, index) => {
               const rarity = getRarity(item);
               const tax = getTax(item);
