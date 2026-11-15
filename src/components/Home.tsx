@@ -106,7 +106,7 @@ background: `
     >
 
       <div className="relative z-10">
-        <section className="relative overflow-hidden w-full pt-[200px] md:pt-[500px] pb-[140px] md:pb-[200px]">
+        <section className="relative overflow-hidden w-full min-h-[90vh] flex items-center pt-32 pb-24">
           <div className="absolute inset-0 left-1/2 -translate-x-1/2 w-screen min-h-screen z-0 opacity-40 pointer-events-none">
             <ShapeGrid
               speed={0.5}
