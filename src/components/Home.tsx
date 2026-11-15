@@ -67,8 +67,24 @@ export const Home: React.FC<HomeProps> = ({ items }) => {
     console.log("Animation completed!");
   };
 
+  const homeVars = {
+    "--gold-soft": "#885214",
+    "--gold-bright": "#ffe89b",
+    "--gold-border": "#885214",
+    "--gold-dark": "#4b3a1d",
+  } as React.CSSProperties;
+
   return (
-    <div className="relative">
+    <div
+      className="relative aotr-home"
+      style={{
+        ...homeVars,
+        color: "#fff4d8",
+        fontFamily: "'Rajdhani', sans-serif",
+        background:
+          "radial-gradient(900px 620px at 78% 12%,rgba(255,232,155,.16),transparent 65%),radial-gradient(760px 540px at 18% 20%,rgba(144,28,45,.18),transparent 62%),radial-gradient(900px 420px at 50% 100%,rgba(136,82,20,.1),transparent 70%),linear-gradient(180deg,#120803 0%,#1a0d05 44%,#070302 100%)",
+      }}
+    >
 
       <div className="relative z-10">
         <section className="relative overflow-hidden w-full pt-[200px] md:pt-[500px] pb-[140px] md:pb-[200px]">
@@ -77,14 +93,14 @@ export const Home: React.FC<HomeProps> = ({ items }) => {
               speed={0.5}
               squareSize={40}
               direction="diagonal"
-              borderColor="#271E37"
-              hoverFillColor="#222222"
+              borderColor="#2a1a0d"
+              hoverFillColor="#3a2810"
               shape="square"
               hoverTrailAmount={0}
             />
           </div>
 
-          <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_30%_40%,rgba(255,215,120,0.08),transparent_60%)]" />
+          <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_30%_40%,rgba(255,232,155,0.1),transparent_60%)]" />
           
 
           <div className="relative z-10 max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
@@ -102,7 +118,7 @@ export const Home: React.FC<HomeProps> = ({ items }) => {
                   <SplitText
                     text="AOT:R Values"
                     tag="h1"
-                    className="text-4xl md:text-6xl font-extrabold text-[var(--gold-bright)] leading-tight drop-shadow-lg"
+                    className="home-heading text-4xl md:text-6xl font-extrabold text-[var(--gold-bright)] leading-tight drop-shadow-lg"
                     delay={40}
                     duration={1}
                     ease="power3.out"
@@ -133,8 +149,8 @@ export const Home: React.FC<HomeProps> = ({ items }) => {
                   <StarBorder
                     as={Link}
                     to="/trade-ads"
-                    className="px-6 py-3 bg-[#111] font-medium rounded-xl border border-gray-700 hover:border-[var(--gold-bright)] hover:bg-[#1a1a1a] transition hover:-translate-y-0.5 flex flex-wrap justify-center"
-                    color="#FFD700"
+                    className="px-6 py-3 bg-[#1a0f06] font-medium rounded-xl border border-[#885214]/60 hover:border-[var(--gold-bright)] hover:bg-[#241407] transition hover:-translate-y-0.5 flex flex-wrap justify-center"
+                    color="#ffe89b"
                     speed="2s"
                   >
                     <GradientText variant="silver">
@@ -145,8 +161,8 @@ export const Home: React.FC<HomeProps> = ({ items }) => {
                   <StarBorder
                     as={Link}
                     to="/value-list"
-                    className="px-6 py-3 bg-[#111] font-medium rounded-xl border border-gray-700 hover:border-[var(--gold-bright)] hover:bg-[#1a1a1a] transition hover:-translate-y-0.5 flex flex-wrap justify-center"
-                    color="#FFD700"
+                    className="px-6 py-3 bg-[#1a0f06] font-medium rounded-xl border border-[#885214]/60 hover:border-[var(--gold-bright)] hover:bg-[#241407] transition hover:-translate-y-0.5 flex flex-wrap justify-center"
+                    color="#ffe89b"
                     speed="4s"
                   >
                     <GradientText variant="gold">
@@ -182,7 +198,7 @@ export const Home: React.FC<HomeProps> = ({ items }) => {
                 <SplitText
                   text="Popular Highlights"
                   tag="h2"
-                  className="text-2xl md:text-3xl font-bold text-[var(--gold-bright)]"
+                  className="home-heading text-2xl md:text-3xl font-bold text-[var(--gold-bright)]"
                   delay={40}
                   duration={1}
                   ease="power3.out"
@@ -190,7 +206,7 @@ export const Home: React.FC<HomeProps> = ({ items }) => {
                   from={{ opacity: 0, y: 40 }}
                   to={{ opacity: 1, y: 0 }}
                 />
-                <div className="text-gray-400 text-sm md:text-base mt-1">
+                <div className="text-[#bea674] text-sm md:text-base mt-1">
                   <BlurText
                     text="AOT:R clips, updates and moments from the community."
                     delay={200}
@@ -205,8 +221,8 @@ export const Home: React.FC<HomeProps> = ({ items }) => {
             </div>
 
             <div className="relative">
-              <div className="pointer-events-none absolute left-0 top-0 bottom-0 w-16 bg-gradient-to-r from-[#090A0F] to-transparent" />
-              <div className="pointer-events-none absolute right-0 top-0 bottom-0 w-16 bg-gradient-to-l from-[#090A0F] to-transparent" />
+              <div className="pointer-events-none absolute left-0 top-0 bottom-0 w-16 bg-gradient-to-r from-[#120803] to-transparent" />
+              <div className="pointer-events-none absolute right-0 top-0 bottom-0 w-16 bg-gradient-to-l from-[#120803] to-transparent" />
               <VideoSlider />
             </div>
           </section>
@@ -222,7 +238,7 @@ export const Home: React.FC<HomeProps> = ({ items }) => {
               <SplitText
                 text="Stock Restocker"
                 tag="h2"
-                className="text-2xl md:text-3xl font-bold text-[var(--gold-bright)]"
+                className="home-heading text-2xl md:text-3xl font-bold text-[var(--gold-bright)]"
                 delay={40}
                 duration={1}
                 ease="power3.out"
@@ -230,7 +246,7 @@ export const Home: React.FC<HomeProps> = ({ items }) => {
                 from={{ opacity: 0, y: 40 }}
                 to={{ opacity: 1, y: 0 }}
               />
-              <div className="text-gray-400 text-sm md:text-base mt-1">
+              <div className="text-[#bea674] text-sm md:text-base mt-1">
                 <BlurText
                   text="Track limited-time stocks and cosmetics so you never miss out."
                   delay={200}
@@ -242,13 +258,13 @@ export const Home: React.FC<HomeProps> = ({ items }) => {
                 />
               </div>
             </div>
-            <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-black/60 border border-gray-800 text-xs text-gray-300">
+            <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#1a0f06]/60 border border-[#885214]/40 text-xs text-[#bea674]">
               <Sparkles className="w-4 h-4 text-[var(--gold-bright)]" />
               Live restocks for active traders
             </span>
           </div>
 
-          <div className="rounded-2xl bg-[#050509]/80 border border-[rgba(255,220,150,0.18)] shadow-[0_0_35px_rgba(0,0,0,0.7)] p-4 md:p-5">
+          <div className="rounded-2xl bg-[#1a0f06]/70 border border-[rgba(232,178,69,0.18)] shadow-[0_0_35px_rgba(0,0,0,0.7)] p-4 md:p-5">
             <StockRestocker />
           </div>
         </section>
@@ -257,7 +273,7 @@ export const Home: React.FC<HomeProps> = ({ items }) => {
           <SplitText
             text="AOT:R Values Features"
             tag="h2"
-            className="text-3xl font-bold text-[var(--gold-bright)] mb-2"
+            className="home-heading text-3xl font-bold text-[var(--gold-bright)] mb-2"
             delay={40}
             duration={1}
             ease="power3.out"
@@ -265,7 +281,7 @@ export const Home: React.FC<HomeProps> = ({ items }) => {
             from={{ opacity: 0, y: 40 }}
             to={{ opacity: 1, y: 0 }}
           />
-         <p className="text-gray-400 mb-8 text-sm md:text-base max-w-xl">
+         <p className="text-[#bea674] mb-8 text-sm md:text-base max-w-xl">
             <GradientText variant="silver">
               Everything you need for successful Attack on Titan Revolution trading — from accurate values to smarter tools and safer deals.
             </GradientText>
@@ -306,8 +322,8 @@ export const Home: React.FC<HomeProps> = ({ items }) => {
                 <BorderGlow
                   key={i}
                   edgeSensitivity={30}
-                  glowColor="40 80 80"
-                  backgroundColor="#0c0c0c"
+                  glowColor="232 178 69"
+                  backgroundColor="#160b04"
                   borderRadius={28}
                   glowRadius={40}
                   glowIntensity={1}
@@ -327,7 +343,7 @@ export const Home: React.FC<HomeProps> = ({ items }) => {
                       </GradientText>
                     </h3>
 
-                    <p className="text-gray-400 text-sm mb-3">
+                    <p className="text-[#bea674] text-sm mb-3">
                       <GradientText variant="silver">
                         {card.desc}
                       </GradientText>

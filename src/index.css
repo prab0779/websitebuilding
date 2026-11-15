@@ -247,6 +247,11 @@
   opacity: 0;
 }
 
+.aotr-home .home-heading {
+  font-family: "Unbounded", sans-serif;
+  font-weight: 500;
+}
+
 .aotr-background {
   background:
     radial-gradient(ellipse at center, rgba(240,213,138,0.05) 0%, transparent 70%),
