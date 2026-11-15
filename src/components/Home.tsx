@@ -81,8 +81,27 @@ export const Home: React.FC<HomeProps> = ({ items }) => {
         ...homeVars,
         color: "#fff4d8",
         fontFamily: "'Rajdhani', sans-serif",
-        background:
-          "radial-gradient(900px 620px at 78% 12%,rgba(255,232,155,.16),transparent 65%),radial-gradient(760px 540px at 18% 20%,rgba(144,28,45,.18),transparent 62%),radial-gradient(900px 420px at 50% 100%,rgba(136,82,20,.1),transparent 70%),linear-gradient(180deg,#120803 0%,#1a0d05 44%,#070302 100%)",
+        
+background: `
+  radial-gradient(
+    ellipse 48% 55% at 70% 38%,
+    rgba(145, 36, 15, 0.42) 0%,
+    rgba(85, 19, 8, 0.20) 45%,
+    transparent 80%
+  ),
+  radial-gradient(
+    ellipse 35% 40% at 30% 55%,
+    rgba(95, 32, 12, 0.12),
+    transparent 80%
+  ),
+  linear-gradient(
+    180deg,
+    #080403 0%,
+    #130804 50%,
+    #080403 100%
+  )
+`,
+
       }}
     >
 
