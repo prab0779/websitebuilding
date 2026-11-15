@@ -1,4 +1,5 @@
-import React, { useRef, useEffect, useState } from "react";
+
+import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Item } from "../types/Item";
 import { FAQSection } from "./FAQSection";
@@ -45,8 +46,6 @@ const DockItems = [
 ];
 
 export const Home: React.FC<HomeProps> = ({ items }) => {
-  const containerRef = useRef<HTMLDivElement | null>(null);
-
   const [stage, setStage] = useState(0);
 
   useEffect(() => {
@@ -81,14 +80,59 @@ export const Home: React.FC<HomeProps> = ({ items }) => {
         ...homeVars,
         color: "#fff4d8",
         fontFamily: "'Rajdhani', sans-serif",
-        background:
-          "radial-gradient(900px 620px at 78% 12%,rgba(255,232,155,.16),transparent 65%),radial-gradient(760px 540px at 18% 20%,rgba(144,28,45,.18),transparent 62%),radial-gradient(900px 420px at 50% 100%,rgba(136,82,20,.1),transparent 70%),linear-gradient(180deg,#120803 0%,#1a0d05 44%,#070302 100%)",
+        background: `
+          radial-gradient(
+            ellipse 65% 40% at 50% 65%,
+            rgba(91, 25, 9, 0.12),
+            transparent 80%
+          ),
+          linear-gradient(
+            180deg,
+            #080403 0%,
+            #130804 48%,
+            #080403 100%
+          )
+        `,
       }}
     >
+      {/* Soft dark vignette across homepage */}
+      <div
+        className="pointer-events-none absolute inset-0 z-[1]"
+        style={{
+          background: `radial-gradient(
+            ellipse 85% 75% at 50% 35%,
+            transparent 30%,
+            rgba(0, 0, 0, 0.20) 75%,
+            rgba(0, 0, 0, 0.55) 100%
+          )`,
+        }}
+      />
 
       <div className="relative z-10">
-        <section className="relative overflow-hidden w-full pt-[200px] md:pt-[500px] pb-[140px] md:pb-[200px]">
-          <div className="absolute inset-0 left-1/2 -translate-x-1/2 w-screen min-h-screen z-0 opacity-40 pointer-events-none">
+        {/* HERO SECTION */}
+        <section className="relative isolate overflow-hidden w-full min-h-[90vh] flex flex-col justify-center pt-32 pb-24">
+          {/* Red cinematic spotlight */}
+          <div
+            className="pointer-events-none absolute inset-0 z-0"
+            style={{
+              background: `
+                radial-gradient(
+                  ellipse 52% 68% at 74% 45%,
+                  rgba(169, 44, 20, 0.48) 0%,
+                  rgba(104, 27, 13, 0.30) 34%,
+                  transparent 76%
+                ),
+                radial-gradient(
+                  ellipse 32% 46% at 27% 52%,
+                  rgba(85, 28, 12, 0.13),
+                  transparent 82%
+                )
+              `,
+            }}
+          />
+
+          {/* Subtle background grid */}
+          <div className="absolute inset-0 left-1/2 -translate-x-1/2 w-screen min-h-screen z-0 opacity-20 pointer-events-none">
             <ShapeGrid
               speed={0.5}
               squareSize={40}
@@ -100,10 +144,20 @@ export const Home: React.FC<HomeProps> = ({ items }) => {
             />
           </div>
 
-          <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_30%_40%,rgba(255,232,155,0.1),transparent_60%)]" />
-          
+          {/* Dark cinematic edge shadow */}
+          <div
+            className="absolute inset-0 z-[1] pointer-events-none"
+            style={{
+              background: `radial-gradient(
+                ellipse 80% 85% at 55% 45%,
+                transparent 28%,
+                rgba(0, 0, 0, 0.25) 75%,
+                rgba(0, 0, 0, 0.70) 100%
+              )`,
+            }}
+          />
 
-          <div className="relative z-10 max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
+          <div className="relative z-10 w-full max-w-7xl mx-auto px-4 md:px-6 grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
             <div className="text-center lg:text-left space-y-4">
               <div>
                 <ShinyText
@@ -118,7 +172,7 @@ export const Home: React.FC<HomeProps> = ({ items }) => {
                   <SplitText
                     text="AOT:R Values"
                     tag="h1"
-                    className="home-heading text-4xl md:text-6xl font-extrabold text-[var(--gold-bright)] leading-tight drop-shadow-lg"
+                    className="home-heading text-4xl md:text-6xl font-extrabold text-[#FFF0D0] leading-tight drop-shadow-[0_8px_30px_rgba(0,0,0,0.65)]"
                     delay={40}
                     duration={1}
                     ease="power3.out"
@@ -191,6 +245,7 @@ export const Home: React.FC<HomeProps> = ({ items }) => {
           <div className="h-px w-full bg-gradient-to-r from-transparent via-[var(--gold-soft)] to-transparent opacity-25 mb-10 md:mb-14" />
         </div>
 
+        {/* POPULAR HIGHLIGHTS */}
         <ScrollReveal>
           <section className="relative max-w-7xl mx-auto px-4 md:px-6 pb-10 md:pb-14">
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-3 mb-4">
@@ -198,7 +253,7 @@ export const Home: React.FC<HomeProps> = ({ items }) => {
                 <SplitText
                   text="Popular Highlights"
                   tag="h2"
-                  className="home-heading text-2xl md:text-3xl font-bold text-[var(--gold-bright)]"
+                  className="home-heading text-2xl md:text-3xl font-bold text-[#FFF0D0]"
                   delay={40}
                   duration={1}
                   ease="power3.out"
@@ -206,6 +261,7 @@ export const Home: React.FC<HomeProps> = ({ items }) => {
                   from={{ opacity: 0, y: 40 }}
                   to={{ opacity: 1, y: 0 }}
                 />
+
                 <div className="text-[#bea674] text-sm md:text-base mt-1">
                   <BlurText
                     text="AOT:R clips, updates and moments from the community."
@@ -232,13 +288,14 @@ export const Home: React.FC<HomeProps> = ({ items }) => {
           <div className="h-px w-full bg-gradient-to-r from-transparent via-[var(--gold-soft)] to-transparent opacity-20 mb-10 md:mb-14" />
         </div>
 
+        {/* STOCK RESTOCKER */}
         <section className="max-w-7xl mx-auto px-4 md:px-6 pb-10 md:pb-14">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-5">
             <div>
               <SplitText
                 text="Stock Restocker"
                 tag="h2"
-                className="home-heading text-2xl md:text-3xl font-bold text-[var(--gold-bright)]"
+                className="home-heading text-2xl md:text-3xl font-bold text-[#FFF0D0]"
                 delay={40}
                 duration={1}
                 ease="power3.out"
@@ -246,6 +303,7 @@ export const Home: React.FC<HomeProps> = ({ items }) => {
                 from={{ opacity: 0, y: 40 }}
                 to={{ opacity: 1, y: 0 }}
               />
+
               <div className="text-[#bea674] text-sm md:text-base mt-1">
                 <BlurText
                   text="Track limited-time stocks and cosmetics so you never miss out."
@@ -258,22 +316,24 @@ export const Home: React.FC<HomeProps> = ({ items }) => {
                 />
               </div>
             </div>
+
             <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#1a0f06]/60 border border-[#885214]/40 text-xs text-[#bea674]">
               <Sparkles className="w-4 h-4 text-[var(--gold-bright)]" />
               Live restocks for active traders
             </span>
           </div>
 
-          <div className="rounded-2xl bg-[#1a0f06]/70 border border-[rgba(232,178,69,0.18)] shadow-[0_0_35px_rgba(0,0,0,0.7)] p-4 md:p-5">
+          <div className="rounded-2xl bg-[#160a05]/80 border border-[rgba(232,178,69,0.14)] shadow-[0_20px_60px_rgba(0,0,0,0.5)] p-4 md:p-5">
             <StockRestocker />
           </div>
         </section>
 
+        {/* FEATURE CARDS */}
         <section className="max-w-7xl mx-auto px-4 md:px-6 pb-10 md:pb-12">
           <SplitText
             text="AOT:R Values Features"
             tag="h2"
-            className="home-heading text-3xl font-bold text-[var(--gold-bright)] mb-2"
+            className="home-heading text-3xl font-bold text-[#FFF0D0] mb-2"
             delay={40}
             duration={1}
             ease="power3.out"
@@ -281,60 +341,73 @@ export const Home: React.FC<HomeProps> = ({ items }) => {
             from={{ opacity: 0, y: 40 }}
             to={{ opacity: 1, y: 0 }}
           />
-         <p className="text-[#bea674] mb-8 text-sm md:text-base max-w-xl">
+
+          <p className="text-[#bea674] mb-8 text-sm md:text-base max-w-xl">
             <GradientText variant="silver">
               Everything you need for successful Attack on Titan Revolution trading — from accurate values to smarter tools and safer deals.
             </GradientText>
           </p>
 
           <div className="grid sm:grid-cols-2 gap-5 md:gap-6">
-            {[{
-              to: "/value-list",
-              icon: LineChart,
-              label: "Values",
-              title: "Real-Time Values",
-              desc: "Manually curated values based on active trades, demand and market trends.",
-              cta: "Open value list →"
-            },{
-              to: "/trade-ads",
-              icon: Sparkles,
-              label: "Trading",
-              title: "Trade Ads",
-              desc: "Post your offers and find traders looking for the exact items you have.",
-              cta: "Browse trade ads →"
-            },{
-              to: "/calculator",
-              icon: Calculator,
-              label: "Tools",
-              title: "Smart Trade Calculator",
-              desc: "Compare offers, calculate total value on both sides and avoid one-sided trades.",
-              cta: "Use calculator →"
-            },{
-              to: "/value-changes",
-              icon: Shield,
-              label: "Safety",
-              title: "value Changes",
-              desc: "Check value changes logs and stay updated before you trade.",
-              cta: "View changes →"
-            }].map((card, i) => {
+            {[
+              {
+                to: "/value-list",
+                icon: LineChart,
+                label: "Values",
+                title: "Real-Time Values",
+                desc: "Manually curated values based on active trades, demand and market trends.",
+                cta: "Open value list →",
+              },
+              {
+                to: "/trade-ads",
+                icon: Sparkles,
+                label: "Trading",
+                title: "Trade Ads",
+                desc: "Post your offers and find traders looking for the exact items you have.",
+                cta: "Browse trade ads →",
+              },
+              {
+                to: "/calculator",
+                icon: Calculator,
+                label: "Tools",
+                title: "Smart Trade Calculator",
+                desc: "Compare offers, calculate total value on both sides and avoid one-sided trades.",
+                cta: "Use calculator →",
+              },
+              {
+                to: "/value-changes",
+                icon: Shield,
+                label: "Safety",
+                title: "value Changes",
+                desc: "Check value changes logs and stay updated before you trade.",
+                cta: "View changes →",
+              },
+            ].map((card, i) => {
               const Icon = card.icon;
+
               return (
                 <BorderGlow
                   key={i}
                   edgeSensitivity={30}
                   glowColor="232 178 69"
-                  backgroundColor="#160b04"
+                  backgroundColor="#160a05"
                   borderRadius={28}
-                  glowRadius={40}
-                  glowIntensity={1}
+                  glowRadius={20}
+                  glowIntensity={0.35}
                   coneSpread={25}
                   animated={false}
-                  colors={['#FFD700', '#FFC94D', '#FFB347']}
+                  colors={["#FFD700", "#FFC94D", "#FFB347"]}
                 >
-                  <Link to={card.to} className="group block rounded-2xl p-5 md:p-6 transition-transform duration-200 hover:-translate-y-1">
+                  <Link
+                    to={card.to}
+                    className="group block rounded-2xl p-5 md:p-6 transition-transform duration-200 hover:-translate-y-1"
+                  >
                     <div className="flex items-center justify-between mb-3">
                       <Icon className="w-8 h-8 text-[var(--gold-bright)] opacity-90" />
-                      <span className="text-[10px] uppercase tracking-[0.2em] text-[var(--gold-soft)]">{card.label}</span>
+
+                      <span className="text-[10px] uppercase tracking-[0.2em] text-[var(--gold-soft)]">
+                        {card.label}
+                      </span>
                     </div>
 
                     <h3 className="text-xl font-semibold mb-1">
@@ -359,6 +432,7 @@ export const Home: React.FC<HomeProps> = ({ items }) => {
           </div>
         </section>
 
+        {/* FAQ */}
         <section className="max-w-7xl mx-auto px-4 md:px-6 pb-10 md:pb-16">
           <FAQSection />
         </section>
