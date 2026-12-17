@@ -14,33 +14,29 @@ import {
   Flame,
 } from "lucide-react";
 import { Item } from "../types/Item";
-import SplitText from "../Shared/SplitText";
-import BlurText from "../Shared/BlurText";
-import GradientText from "../Shared/GradientText";
 import { DisplayAd } from "./DisplayAd";
 import { getItemImageUrl } from "../lib/supabase";
+
+// Cel Shading design system (StyleKit)
+const INK = "#1a1a2e";
+const CEL_WHITE = "#fafaf5";
+const RED = "#e63946";
+const AQUA = "#4ea8de";
+const GRASS = "#2ecc71";
+const SUNSET = "#f1c40f";
 
 const SCROLL_RATE = 300;
 const PAGE_SIZE = 8;
 
-const HEADING_FONT = "'Unbounded', sans-serif";
-const BODY_FONT = "'Rajdhani', sans-serif";
-
-const INK = "#fff4d8";
-const FOG = "#bea674";
-const BRIGHT = "#ffe89b";
-const SURFACE = "#180c05";
-const BORDER = "rgba(232,178,69,.18)";
-
 type Currency = "viz" | "scroll";
 
 const RARITY_COLORS: Record<string, string> = {
-  Mythic: "#a0202e",
-  Legendary: "#a75a18",
-  Epic: "#7532a0",
-  Rare: "#2469ac",
-  Uncommon: "#0b7852",
-  Common: "#5d5b42",
+  Mythic: "#e63946",
+  Legendary: "#f1c40f",
+  Epic: "#9b59b6",
+  Rare: "#4ea8de",
+  Uncommon: "#2ecc71",
+  Common: "#8d8d8d",
 };
 
 const RARITY_ORDER: Record<string, number> = {
@@ -68,88 +64,75 @@ const getRarity = (item: Item): string => {
   return "Common";
 };
 
-const labelStyle: React.CSSProperties = {
-  fontFamily: BODY_FONT,
-  fontSize: 10,
-  lineHeight: "14px",
-  fontWeight: 700,
-  letterSpacing: ".12em",
-  textTransform: "uppercase",
-  color: FOG,
-};
-
-const headingStyle: React.CSSProperties = {
-  fontFamily: HEADING_FONT,
-  fontWeight: 500,
-  color: INK,
-  margin: 0,
-  lineHeight: 1.15,
-};
-
-const panelStyle: React.CSSProperties = {
+const celPanel: React.CSSProperties = {
   boxSizing: "border-box",
-  border: `1px solid ${BORDER}`,
-  borderRadius: "22px 6px 22px 6px",
-  background: "linear-gradient(150deg,rgba(54,29,11,.66),rgba(10,6,3,.96))",
-  boxShadow:
-    "inset 0 1px 0 rgba(255,255,255,.04),0 14px 40px rgba(0,0,0,.18)",
+  background: "#ffffff",
+  border: `3px solid ${INK}`,
+  borderRadius: 0,
+  boxShadow: `4px 4px 0 ${INK}`,
 };
 
-const buttonStyle: React.CSSProperties = {
-  fontFamily: BODY_FONT,
-  fontSize: 11,
-  lineHeight: "16px",
+const celButton: React.CSSProperties = {
+  fontFamily: "'Inter', 'Arial Black', sans-serif",
+  fontSize: 12,
   fontWeight: 700,
-  letterSpacing: ".1em",
+  letterSpacing: "0.04em",
   textTransform: "uppercase",
-  color: BRIGHT,
+  color: INK,
   cursor: "pointer",
-  padding: "8px 16px",
-  border: `1px solid ${BORDER}`,
-  borderRadius: "14px 5px 14px 5px",
-  background: "rgba(0,0,0,.24)",
+  padding: "10px 18px",
+  border: `3px solid ${INK}`,
+  borderRadius: 0,
+  background: CEL_WHITE,
+  boxShadow: `3px 3px 0 ${INK}`,
   display: "inline-flex",
-  gap: 6,
+  gap: 7,
   justifyContent: "center",
   alignItems: "center",
-  minHeight: 34,
+  transition: "all 75ms linear",
+};
+
+const celLabel: React.CSSProperties = {
+  fontFamily: "'Inter', 'Arial Black', sans-serif",
+  fontSize: 11,
+  fontWeight: 900,
+  letterSpacing: "0.04em",
+  textTransform: "uppercase",
+  color: INK,
+  lineHeight: 1.35,
 };
 
 const TrendCell: React.FC<{ trend: Item["rateOfChange"] }> = ({ trend }) => {
-  const icon =
-    trend === "Rising" ? (
-      <TrendingUp size={14} color="#7ddb8f" />
-    ) : trend === "Falling" ? (
-      <TrendingDown size={14} color="#e07070" />
-    ) : (
-      <Minus size={14} color={FOG} />
-    );
-
-  const color =
-    trend === "Rising"
-      ? "#7ddb8f"
-      : trend === "Falling"
-      ? "#e07070"
-      : INK;
+  const isRising = trend === "Rising";
+  const isFalling = trend === "Falling";
+  const bg = isRising ? GRASS : isFalling ? RED : AQUA;
 
   return (
     <span
       style={{
         display: "inline-flex",
         alignItems: "center",
-        gap: 4,
-        border: "1px solid rgba(255,232,155,.35)",
-        borderRadius: "20px 0 20px 0",
-        padding: "2px 10px",
+        gap: 5,
+        border: `2px solid ${INK}`,
+        borderRadius: 999,
+        padding: "3px 12px",
+        fontFamily: "'Inter', 'Arial Black', sans-serif",
         fontSize: 10,
-        fontWeight: 700,
-        fontFamily: BODY_FONT,
+        fontWeight: 900,
         textTransform: "uppercase",
+        letterSpacing: "0.04em",
         whiteSpace: "nowrap",
-        color,
+        color: "#fff",
+        background: bg,
       }}
     >
-      {icon}
+      {isRising ? (
+        <TrendingUp size={12} strokeWidth={3} />
+      ) : isFalling ? (
+        <TrendingDown size={12} strokeWidth={3} />
+      ) : (
+        <Minus size={12} strokeWidth={3} />
+      )}
       {trend}
     </span>
   );
@@ -174,6 +157,28 @@ const ItemImage: React.FC<{ item: Item; size?: number }> = ({ item, size = 48 })
   }
   return <span style={{ fontSize: size * 0.5, lineHeight: 1 }}>👹</span>;
 };
+
+const RarityBadge: React.FC<{ rarity: string }> = ({ rarity }) => (
+  <span
+    style={{
+      display: "inline-flex",
+      justifyContent: "center",
+      minWidth: 68,
+      padding: "3px 12px",
+      fontFamily: "'Inter', 'Arial Black', sans-serif",
+      fontSize: 10,
+      fontWeight: 900,
+      letterSpacing: "0.04em",
+      textTransform: "uppercase",
+      border: `2px solid ${INK}`,
+      borderRadius: 999,
+      background: RARITY_COLORS[rarity] || RARITY_COLORS.Common,
+      color: "#fff",
+    }}
+  >
+    {rarity}
+  </span>
+);
 
 interface ValueListPageProps {
   items: Item[];
@@ -275,54 +280,33 @@ export const ValueListPage: React.FC<ValueListPageProps> = ({ items }) => {
     change: (s: string) => void,
     options: React.ReactNode
   ) => (
-    <label
-      style={{
-        display: "flex",
-        flexDirection: "column",
-        gap: 7,
-        minWidth: 0,
-      }}
-    >
-      <span style={{ ...labelStyle, color: BRIGHT }}>{name}</span>
+    <label style={{ display: "flex", flexDirection: "column", gap: 7, minWidth: 0 }}>
+      <span style={celLabel}>{name}</span>
       <select
         value={value}
         onChange={(e) => change(e.target.value)}
         style={{
           width: "100%",
-          height: 40,
+          height: 46,
           boxSizing: "border-box",
           padding: "0 13px",
-          fontFamily: BODY_FONT,
-          fontSize: 11,
+          fontFamily: "'Inter', 'Arial Black', sans-serif",
+          fontSize: 12,
           fontWeight: 700,
-          letterSpacing: ".08em",
+          letterSpacing: "0.02em",
           textTransform: "uppercase",
           color: INK,
-          background: "#0e0804",
-          border: `1px solid ${BORDER}`,
-          borderRadius: "14px 4px 14px 4px",
-          colorScheme: "dark",
+          background: "#fff",
+          border: `3px solid ${INK}`,
+          borderRadius: 0,
+          colorScheme: "light",
+          outline: "none",
         }}
       >
         {options}
       </select>
     </label>
   );
-
-  const inputStyle: React.CSSProperties = {
-    width: "100%",
-    minWidth: 0,
-    height: 48,
-    boxSizing: "border-box",
-    padding: "0 16px 0 44px",
-    border: `1px solid ${BORDER}`,
-    borderRadius: "18px 4px 18px 4px",
-    background: "linear-gradient(135deg,#281d0f,#120a04)",
-    fontFamily: BODY_FONT,
-    fontSize: 14,
-    color: INK,
-    outlineColor: "#e8b245",
-  };
 
   const rangeStart = filtered.length === 0 ? 0 : (safePage - 1) * PAGE_SIZE + 1;
   const rangeEnd = Math.min(safePage * PAGE_SIZE, filtered.length);
@@ -335,90 +319,104 @@ export const ValueListPage: React.FC<ValueListPageProps> = ({ items }) => {
     return pages;
   }, [safePage, totalPages]);
 
-  const cols = "minmax(240px,1fr) 120px 118px 126px 128px 86px 84px";
+  const cols = "minmax(230px,1fr) 130px 118px 126px 128px 90px 92px";
 
   return (
     <div
       style={{
-        fontFamily: BODY_FONT,
+        fontFamily: "'Inter', 'Arial Black', sans-serif",
         color: INK,
+        background: CEL_WHITE,
+        minHeight: "100vh",
         fontVariantNumeric: "tabular-nums",
       }}
     >
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-32 pb-16">
-        {/* Heading (kept) */}
-        <div className="text-center">
-          <SplitText
-            text="AoT:R Item Values"
-            tag="h1"
-            className="text-4xl sm:text-5xl font-extrabold text-[var(--gold-bright)] leading-tight min-h-[3rem]"
-            delay={40}
-            duration={0.8}
-            ease="power3.out"
-            splitType="chars"
-            from={{ opacity: 0, y: 30 }}
-            to={{ opacity: 1, y: 0 }}
-          />
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-28 pb-16">
+        {/* Heading */}
+        <div className="text-center" style={{ marginBottom: 36 }}>
+          <h1
+            style={{
+              fontFamily: "'Inter', 'Arial Black', sans-serif",
+              fontWeight: 900,
+              fontSize: "clamp(2.5rem, 6vw, 3.5rem)",
+              lineHeight: 1,
+              letterSpacing: "-0.02em",
+              textTransform: "uppercase",
+              margin: 0,
+              color: INK,
+            }}
+          >
+            AoT:R Item{" "}
+            <span
+              style={{
+                display: "inline-block",
+                background: SUNSET,
+                border: `3px solid ${INK}`,
+                boxShadow: `4px 4px 0 ${INK}`,
+                padding: "0 14px",
+                transform: "rotate(-1.5deg)",
+              }}
+            >
+              Values
+            </span>
+          </h1>
 
-          <div className="h-0.5 w-20 bg-gradient-to-r from-[var(--gold-soft)] via-[var(--gold-bright)] to-transparent rounded-full mt-3 mx-auto" />
-
-          <div className="mt-4">
-            <BlurText
-              text="Check current item values, demand, tax, prestige requirements, and trend before you trade."
-              className="text-sm sm:text-base text-white/70"
-              delay={120}
-              animateBy="words"
-            />
-          </div>
+          <p
+            style={{
+              margin: "18px auto 0",
+              maxWidth: 560,
+              fontSize: 16,
+              fontWeight: 700,
+              lineHeight: 1.5,
+              color: INK,
+            }}
+          >
+            Check current item values, demand, tax, prestige requirements, and trend
+            before you trade.
+          </p>
         </div>
 
         {/* Search + currency switch */}
-        <section
-          aria-label="Search and filters"
-          style={{ ...panelStyle, padding: 20, marginTop: 32 }}
-        >
+        <section aria-label="Search and filters" style={{ ...celPanel, padding: 24, marginBottom: 24 }}>
           <div
             style={{
               display: "grid",
-              gridTemplateColumns: "minmax(0,1.05fr) minmax(0,1.15fr) 348px",
-              gap: 16,
+              gridTemplateColumns: "minmax(0,1.05fr) minmax(0,1.15fr) 340px",
+              gap: 20,
               alignItems: "center",
             }}
             className="max-md:grid-cols-1 max-md:gap-4"
           >
             <div>
-              <h2 style={{ ...headingStyle, fontSize: 36 }}>
-                <GradientText variant="gold">Market Values</GradientText>
-              </h2>
-              <p
+              <h2
                 style={{
-                  margin: "8px 0 0",
-                  fontSize: 14,
-                  color: FOG,
-                  lineHeight: "20px",
+                  fontFamily: "'Inter', 'Arial Black', sans-serif",
+                  fontWeight: 900,
+                  fontSize: 28,
+                  lineHeight: 1.1,
+                  textTransform: "uppercase",
+                  letterSpacing: "-0.02em",
+                  margin: 0,
                 }}
               >
+                Market Values
+              </h2>
+              <p style={{ margin: "8px 0 0", fontSize: 14, fontWeight: 700, lineHeight: 1.5 }}>
                 Search, sort, and compare current item values.
               </p>
             </div>
 
-            <label
-              style={{
-                display: "flex",
-                flexDirection: "column",
-                gap: 7,
-                position: "relative",
-              }}
-            >
-              <span style={labelStyle}>Find item</span>
+            <label style={{ display: "flex", flexDirection: "column", gap: 7 }}>
+              <span style={celLabel}>Find item</span>
               <div style={{ position: "relative" }}>
                 <Search
-                  size={16}
+                  size={18}
+                  strokeWidth={3}
                   style={{
                     position: "absolute",
-                    left: 16,
-                    top: 16,
-                    color: FOG,
+                    left: 14,
+                    top: 15,
+                    color: INK,
                     pointerEvents: "none",
                   }}
                 />
@@ -427,24 +425,39 @@ export const ValueListPage: React.FC<ValueListPageProps> = ({ items }) => {
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   placeholder="Search names"
-                  style={inputStyle}
+                  style={{
+                    width: "100%",
+                    height: 48,
+                    boxSizing: "border-box",
+                    padding: "0 16px 0 42px",
+                    border: `3px solid ${INK}`,
+                    borderRadius: 0,
+                    background: "#fff",
+                    fontFamily: "'Inter', 'Arial Black', sans-serif",
+                    fontSize: 14,
+                    fontWeight: 700,
+                    color: INK,
+                    outline: "none",
+                  }}
+                  onFocus={(e) => {
+                    e.currentTarget.style.borderColor = AQUA;
+                    e.currentTarget.style.boxShadow = `3px 3px 0 ${AQUA}`;
+                  }}
+                  onBlur={(e) => {
+                    e.currentTarget.style.borderColor = INK;
+                    e.currentTarget.style.boxShadow = "none";
+                  }}
                 />
               </div>
             </label>
 
             <div>
-              <div style={{ ...labelStyle, marginBottom: 7 }}>Display value as</div>
+              <div style={{ ...celLabel, marginBottom: 7 }}>Display value as</div>
               <div
                 style={{
                   display: "grid",
                   gridTemplateColumns: "repeat(2,minmax(0,1fr))",
-                  gap: 4,
-                  padding: 5,
-                  border: `1px solid ${BORDER}`,
-                  borderRadius: "20px 5px 20px 5px",
-                  background: "rgba(0,0,0,.18)",
-                  minHeight: 48,
-                  boxSizing: "border-box",
+                  gap: 10,
                 }}
               >
                 {(["viz", "scroll"] as Currency[]).map((u) => (
@@ -454,24 +467,37 @@ export const ValueListPage: React.FC<ValueListPageProps> = ({ items }) => {
                     aria-pressed={currency === u}
                     onClick={() => setCurrency(u)}
                     style={{
-                      ...buttonStyle,
-                      padding: "5px 8px",
-                      minHeight: 36,
-                      borderColor:
-                        currency === u ? "rgba(255,232,155,.28)" : "transparent",
-                      background:
-                        currency === u
-                          ? "linear-gradient(#3b2b17,#211407)"
-                          : "transparent",
-                      color: currency === u ? INK : FOG,
+                      ...celButton,
+                      padding: "9px 10px",
+                      fontSize: 11,
+                      background: currency === u ? SUNSET : "#fff",
+                      color: INK,
+                    }}
+                    onMouseOver={(e) => {
+                      e.currentTarget.style.transform = "translate(-2px,-2px)";
+                      e.currentTarget.style.boxShadow = `5px 5px 0 ${INK}`;
+                    }}
+                    onMouseOut={(e) => {
+                      e.currentTarget.style.transform = "none";
+                      e.currentTarget.style.boxShadow = `3px 3px 0 ${INK}`;
+                    }}
+                    onMouseDown={(e) => {
+                      e.currentTarget.style.transform = "scaleX(1.1) scaleY(0.9)";
+                    }}
+                    onMouseUp={(e) => {
+                      e.currentTarget.style.transform = "none";
                     }}
                   >
-                    {u === "viz" ? <Gem size={16} color={BRIGHT} /> : <Coins size={16} color={BRIGHT} />}
+                    {u === "viz" ? (
+                      <Gem size={15} strokeWidth={2.5} />
+                    ) : (
+                      <Coins size={15} strokeWidth={2.5} />
+                    )}
                     {u === "viz" ? "Viz" : "Scrolls"}
                   </button>
                 ))}
               </div>
-              <p style={{ ...labelStyle, marginTop: 6, textAlign: "center" }}>
+              <p style={{ ...celLabel, marginTop: 8, textAlign: "center", fontSize: 10 }}>
                 1 Viz = 300 Scrolls
               </p>
             </div>
@@ -480,11 +506,10 @@ export const ValueListPage: React.FC<ValueListPageProps> = ({ items }) => {
           {/* Advanced filters */}
           <div
             style={{
-              border: `1px solid ${BORDER}`,
-              borderRadius: "20px 5px 20px 5px",
-              marginTop: 18,
-              padding: 12,
-              background: "rgba(0,0,0,.1)",
+              border: `3px solid ${INK}`,
+              marginTop: 20,
+              padding: 14,
+              background: CEL_WHITE,
             }}
           >
             <div
@@ -499,40 +524,22 @@ export const ValueListPage: React.FC<ValueListPageProps> = ({ items }) => {
                 type="button"
                 aria-expanded={advancedOpen}
                 onClick={() => setAdvancedOpen((v) => !v)}
-                style={{
-                  ...buttonStyle,
-                  padding: 0,
-                  border: 0,
-                  background: "transparent",
-                  flexDirection: "column",
-                  alignItems: "start",
-                  gap: 3,
-                  minHeight: 32,
-                }}
+                style={{ ...celButton, padding: "8px 14px", fontSize: 11 }}
               >
-                <span
-                  style={{
-                    display: "flex",
-                    gap: 7,
-                    alignItems: "center",
-                    fontSize: 10,
-                  }}
-                >
-                  Advanced filters {advancedOpen ? "▲" : "▼"}
-                </span>
-                <span style={labelStyle}>Sort, category, rarity &amp; more</span>
+                Advanced filters {advancedOpen ? "▲" : "▼"}
               </button>
               {hasActiveFilters && (
                 <button
                   type="button"
                   onClick={resetFilters}
                   style={{
-                    ...buttonStyle,
-                    fontSize: 10,
-                    borderRadius: 99,
-                    padding: "6px 12px",
+                    ...celButton,
+                    fontSize: 11,
+                    background: RED,
+                    color: "#fff",
                   }}
                 >
+                  <X size={13} strokeWidth={3} />
                   Clear
                 </button>
               )}
@@ -543,12 +550,12 @@ export const ValueListPage: React.FC<ValueListPageProps> = ({ items }) => {
                 style={{
                   display: "grid",
                   gridTemplateColumns: "repeat(3,minmax(0,1fr))",
-                  gap: 10,
-                  marginTop: 12,
-                  paddingTop: 14,
-                  borderTop: `1px solid ${BORDER}`,
+                  gap: 14,
+                  marginTop: 16,
+                  paddingTop: 16,
+                  borderTop: `3px solid ${INK}`,
                 }}
-                className="max-md:grid-cols-2"
+                className="max-md:grid-cols-1"
               >
                 {select(
                   "Sort",
@@ -617,12 +624,7 @@ export const ValueListPage: React.FC<ValueListPageProps> = ({ items }) => {
         <section
           aria-label="Item values"
           ref={tableTopRef}
-          style={{
-            ...panelStyle,
-            padding: 12,
-            overflow: "hidden",
-            marginTop: 20,
-          }}
+          style={{ ...celPanel, padding: 16, marginBottom: 24 }}
         >
           <div className="hidden md:block">
             <div
@@ -630,42 +632,35 @@ export const ValueListPage: React.FC<ValueListPageProps> = ({ items }) => {
                 display: "grid",
                 gridTemplateColumns: cols,
                 alignItems: "center",
-                padding: "17px 16px 21px",
-                borderBottom: `1px solid ${BORDER}`,
-                marginBottom: 10,
+                padding: "12px 16px 16px",
+                borderBottom: `3px solid ${INK}`,
+                marginBottom: 12,
               }}
             >
-              {[
-                "Item",
-                "Value",
-                "Trend",
-                "Tax",
-                "Demand",
-                "Prestige",
-                "Details",
-              ].map((t) => (
-                <div
-                  key={t}
-                  style={{
-                    ...labelStyle,
-                    fontSize: 9,
-                    textAlign: t === "Item" ? "left" : "center",
-                  }}
-                >
-                  {t}
-                </div>
-              ))}
+              {["Item", "Value", "Trend", "Tax", "Demand", "Prestige", "Details"].map(
+                (t) => (
+                  <div
+                    key={t}
+                    style={{
+                      ...celLabel,
+                      fontSize: 11,
+                      textAlign: t === "Item" ? "left" : "center",
+                    }}
+                  >
+                    {t}
+                  </div>
+                )
+              )}
             </div>
 
-            <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-              {pageItems.map((item, index) => {
+            <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+              {pageItems.map((item) => {
                 const rarity = getRarity(item);
                 const tax = getTax(item);
-                const rarityColor = RARITY_COLORS[rarity] || RARITY_COLORS.Common;
                 const demandLabel =
                   item.demand >= 8 ? "High" : item.demand >= 5 ? "Medium" : "Low";
                 const demandColor =
-                  item.demand >= 8 ? "#7ddb8f" : item.demand >= 5 ? "#ffe89b" : "#e07070";
+                  item.demand >= 8 ? GRASS : item.demand >= 5 ? SUNSET : RED;
 
                 return (
                   <article
@@ -674,19 +669,12 @@ export const ValueListPage: React.FC<ValueListPageProps> = ({ items }) => {
                       boxSizing: "border-box",
                       padding: "12px 16px",
                       minHeight: 80,
-                      border:
-                        "1px solid " +
-                        (index === 0
-                          ? "rgba(255,232,155,.45)"
-                          : "rgba(232,178,69,.08)"),
-                      borderRadius: "14px 4px 14px 4px",
-                      background:
-                        index === 0
-                          ? "linear-gradient(120deg,rgba(255,232,155,.14),rgba(255,232,155,.04))"
-                          : "rgba(0,0,0,.18)",
+                      border: `3px solid ${INK}`,
+                      background: "#fff",
                       display: "grid",
                       gridTemplateColumns: cols,
                       alignItems: "center",
+                      boxShadow: `3px 3px 0 ${INK}`,
                     }}
                   >
                     <div
@@ -699,75 +687,63 @@ export const ValueListPage: React.FC<ValueListPageProps> = ({ items }) => {
                     >
                       <span
                         style={{
-                          width: 48,
-                          height: 48,
+                          width: 52,
+                          height: 52,
                           display: "inline-flex",
                           alignItems: "center",
                           justifyContent: "center",
                           flexShrink: 0,
-                          background: `linear-gradient(145deg,${rarityColor},#090503)`,
-                          clipPath:
-                            "polygon(50% 0%,95% 25%,95% 75%,50% 100%,5% 75%,5% 25%)",
+                          background: "#fff",
+                          border: `3px solid ${INK}`,
                         }}
                       >
-                        <ItemImage item={item} size={40} />
+                        <ItemImage item={item} size={42} />
                       </span>
                       <div style={{ minWidth: 0 }}>
                         <h3
                           style={{
-                            ...headingStyle,
-                            fontSize: 18,
-                            lineHeight: 1.25,
-                            marginBottom: 5,
+                            fontFamily: "'Inter', 'Arial Black', sans-serif",
+                            fontWeight: 900,
+                            fontSize: 16,
+                            lineHeight: 1.1,
+                            textTransform: "uppercase",
+                            letterSpacing: "-0.01em",
+                            margin: "0 0 6px",
+                            overflow: "hidden",
+                            textOverflow: "ellipsis",
+                            whiteSpace: "nowrap",
                           }}
                         >
                           {item.name}
                         </h3>
-                        <span
-                          style={{
-                            display: "inline-flex",
-                            justifyContent: "center",
-                            minWidth: 64,
-                            padding: "4px 12px",
-                            fontSize: 10,
-                            lineHeight: "14px",
-                            fontWeight: 700,
-                            letterSpacing: ".08em",
-                            textTransform: "uppercase",
-                            border: "1px solid rgba(255,255,255,.3)",
-                            borderRadius: 99,
-                            background: `linear-gradient(#1e130a,${rarityColor})`,
-                            color: INK,
-                          }}
-                        >
-                          {rarity}
-                        </span>
+                        <RarityBadge rarity={rarity} />
                       </div>
                     </div>
 
-                    <div style={{ textAlign: "center", fontSize: 14 }}>
+                    <div style={{ textAlign: "center", fontSize: 15 }}>
                       <span
                         style={{
                           display: "inline-flex",
                           gap: 5,
                           alignItems: "center",
                           whiteSpace: "nowrap",
-                          fontWeight: 700,
-                          color: INK,
+                          fontWeight: 900,
+                          fontFamily: "'Inter', 'Arial Black', sans-serif",
                         }}
                       >
                         {currency === "viz" ? (
-                          <Gem size={15} color={BRIGHT} />
+                          <Gem size={15} strokeWidth={2.5} />
                         ) : (
-                          <Coins size={15} color={BRIGHT} />
+                          <Coins size={15} strokeWidth={2.5} />
                         )}
                         {formatValue(item.value)}
                         <span
                           style={{
-                            ...labelStyle,
-                            fontSize: 9,
-                            textTransform: "none",
-                            letterSpacing: 0,
+                            fontSize: 10,
+                            fontWeight: 700,
+                            textTransform: "uppercase",
+                            color: INK,
+                            opacity: 0.6,
                           }}
                         >
                           {currencyUnit}
@@ -786,15 +762,16 @@ export const ValueListPage: React.FC<ValueListPageProps> = ({ items }) => {
                         justifyContent: "center",
                         gap: 5,
                         fontSize: 14,
-                        fontWeight: 700,
+                        fontWeight: 900,
+                        fontFamily: "'Inter', 'Arial Black', sans-serif",
                       }}
                     >
                       {tax.value > 0 ? (
                         <>
                           {tax.label === "Gem Tax" ? (
-                            <Gem size={15} color={BRIGHT} />
+                            <Gem size={15} strokeWidth={2.5} />
                           ) : (
-                            <Coins size={15} color={BRIGHT} />
+                            <Coins size={15} strokeWidth={2.5} />
                           )}
                           {(currency === "scroll"
                             ? tax.value * SCROLL_RATE
@@ -802,7 +779,7 @@ export const ValueListPage: React.FC<ValueListPageProps> = ({ items }) => {
                           ).toLocaleString()}
                         </>
                       ) : (
-                        <span style={{ color: FOG }}>None</span>
+                        <span style={{ opacity: 0.45 }}>None</span>
                       )}
                     </div>
 
@@ -811,25 +788,33 @@ export const ValueListPage: React.FC<ValueListPageProps> = ({ items }) => {
                         display: "flex",
                         flexDirection: "column",
                         alignItems: "center",
-                        gap: 2,
-                        fontSize: 14,
+                        gap: 4,
+                        fontSize: 13,
                       }}
                     >
-                      <span style={{ fontWeight: 700, color: demandColor }}>
+                      <span
+                        style={{
+                          fontWeight: 900,
+                          fontFamily: "'Inter', 'Arial Black', sans-serif",
+                          color: demandColor,
+                        }}
+                      >
                         {item.demand}/10 {demandLabel}
                       </span>
                       <span
                         style={{
                           display: "block",
-                          height: 3,
+                          height: 8,
                           width: 70,
-                          background: "rgba(232,178,69,.1)",
+                          border: `2px solid ${INK}`,
+                          background: "#fff",
+                          boxSizing: "border-box",
                         }}
                       >
                         <span
                           style={{
                             display: "block",
-                            height: 3,
+                            height: "100%",
                             width: Math.min(100, item.demand * 10) + "%",
                             background: demandColor,
                           }}
@@ -844,10 +829,12 @@ export const ValueListPage: React.FC<ValueListPageProps> = ({ items }) => {
                         alignItems: "center",
                         gap: 5,
                         fontSize: 14,
-                        fontWeight: 700,
+                        fontWeight: 900,
+                        fontFamily: "'Inter', 'Arial Black', sans-serif",
                       }}
                     >
-                      <Crown size={15} color={BRIGHT} />P{item.prestige}
+                      <Crown size={15} strokeWidth={2.5} />
+                      P{item.prestige}
                     </div>
 
                     <div style={{ textAlign: "center" }}>
@@ -855,16 +842,15 @@ export const ValueListPage: React.FC<ValueListPageProps> = ({ items }) => {
                         type="button"
                         onClick={() => setDetailsItem(item)}
                         style={{
-                          ...buttonStyle,
-                          minHeight: 30,
-                          padding: "5px 12px",
+                          ...celButton,
+                          minHeight: 34,
+                          padding: "6px 14px",
                           fontSize: 10,
-                          background: "linear-gradient(#12311c,#071b10)",
-                          borderColor: "rgba(107,193,128,.35)",
-                          color: "#c4f2ca",
+                          background: AQUA,
+                          color: "#fff",
                         }}
                       >
-                        <Info size={12} />
+                        <Info size={12} strokeWidth={3} />
                         View
                       </button>
                     </div>
@@ -877,7 +863,8 @@ export const ValueListPage: React.FC<ValueListPageProps> = ({ items }) => {
                   style={{
                     padding: "36px 20px",
                     textAlign: "center",
-                    color: FOG,
+                    fontWeight: 700,
+                    fontSize: 15,
                   }}
                 >
                   No matching items. Try another search or clear your filters.
@@ -887,52 +874,55 @@ export const ValueListPage: React.FC<ValueListPageProps> = ({ items }) => {
           </div>
 
           {/* Mobile cards */}
-          <div className="flex flex-col gap-2 md:hidden">
-            {pageItems.map((item, index) => {
+          <div
+            className="md:hidden"
+            style={{ display: "flex", flexDirection: "column", gap: 12 }}
+          >
+            {pageItems.map((item) => {
               const rarity = getRarity(item);
               const tax = getTax(item);
-              const rarityColor = RARITY_COLORS[rarity] || RARITY_COLORS.Common;
               const demandLabel =
                 item.demand >= 8 ? "High" : item.demand >= 5 ? "Medium" : "Low";
               const demandColor =
-                item.demand >= 8 ? "#7ddb8f" : item.demand >= 5 ? "#ffe89b" : "#e07070";
+                item.demand >= 8 ? GRASS : item.demand >= 5 ? SUNSET : RED;
 
               return (
                 <article
                   key={item.id}
                   style={{
                     boxSizing: "border-box",
-                    padding: 12,
-                    border:
-                      "1px solid " +
-                      (index === 0
-                        ? "rgba(255,232,155,.45)"
-                        : "rgba(232,178,69,.08)"),
-                    borderRadius: "14px 4px 14px 4px",
-                    background:
-                      index === 0
-                        ? "linear-gradient(120deg,rgba(255,232,155,.14),rgba(255,232,155,.04))"
-                        : "rgba(0,0,0,.18)",
+                    padding: 14,
+                    border: `3px solid ${INK}`,
+                    background: "#fff",
+                    boxShadow: `3px 3px 0 ${INK}`,
                   }}
                 >
                   <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
                     <span
                       style={{
-                        width: 48,
-                        height: 48,
+                        width: 52,
+                        height: 52,
                         display: "inline-flex",
                         alignItems: "center",
                         justifyContent: "center",
                         flexShrink: 0,
-                        background: `linear-gradient(145deg,${rarityColor},#090503)`,
-                        clipPath:
-                          "polygon(50% 0%,95% 25%,95% 75%,50% 100%,5% 75%,5% 25%)",
+                        background: "#fff",
+                        border: `3px solid ${INK}`,
                       }}
                     >
-                      <ItemImage item={item} size={40} />
+                      <ItemImage item={item} size={42} />
                     </span>
                     <div style={{ minWidth: 0, flex: 1 }}>
-                      <h3 style={{ ...headingStyle, fontSize: 16, marginBottom: 5 }}>
+                      <h3
+                        style={{
+                          fontFamily: "'Inter', 'Arial Black', sans-serif",
+                          fontWeight: 900,
+                          fontSize: 15,
+                          lineHeight: 1.1,
+                          textTransform: "uppercase",
+                          margin: "0 0 6px",
+                        }}
+                      >
                         {item.name}
                       </h3>
                       <div
@@ -943,22 +933,7 @@ export const ValueListPage: React.FC<ValueListPageProps> = ({ items }) => {
                           alignItems: "center",
                         }}
                       >
-                        <span
-                          style={{
-                            display: "inline-flex",
-                            padding: "4px 12px",
-                            fontSize: 10,
-                            fontWeight: 700,
-                            letterSpacing: ".08em",
-                            textTransform: "uppercase",
-                            border: "1px solid rgba(255,255,255,.3)",
-                            borderRadius: 99,
-                            background: `linear-gradient(#1e130a,${rarityColor})`,
-                            color: INK,
-                          }}
-                        >
-                          {rarity}
-                        </span>
+                        <RarityBadge rarity={rarity} />
                         <TrendCell trend={item.rateOfChange} />
                       </div>
                     </div>
@@ -967,28 +942,46 @@ export const ValueListPage: React.FC<ValueListPageProps> = ({ items }) => {
                   <div
                     style={{
                       display: "grid",
-                      gridTemplateColumns: "repeat(3,minmax(0,1fr))",
-                      gap: "10px 6px",
+                      gridTemplateColumns: "repeat(2,minmax(0,1fr))",
+                      gap: "10px 8px",
                       alignItems: "center",
                       fontSize: 13,
                       marginTop: 12,
+                      paddingTop: 12,
+                      borderTop: `3px solid ${INK}`,
                     }}
                   >
-                    <div style={{ display: "flex", alignItems: "center", gap: 4, fontWeight: 700 }}>
+                    <div
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: 4,
+                        fontWeight: 900,
+                        fontFamily: "'Inter', 'Arial Black', sans-serif",
+                      }}
+                    >
                       {currency === "viz" ? (
-                        <Gem size={14} color={BRIGHT} />
+                        <Gem size={14} strokeWidth={2.5} />
                       ) : (
-                        <Coins size={14} color={BRIGHT} />
+                        <Coins size={14} strokeWidth={2.5} />
                       )}
                       {formatValue(item.value)}
                     </div>
-                    <div style={{ display: "flex", alignItems: "center", gap: 4, fontWeight: 700 }}>
+                    <div
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: 4,
+                        fontWeight: 900,
+                        fontFamily: "'Inter', 'Arial Black', sans-serif",
+                      }}
+                    >
                       {tax.value > 0 ? (
                         <>
                           {tax.label === "Gem Tax" ? (
-                            <Gem size={14} color={BRIGHT} />
+                            <Gem size={14} strokeWidth={2.5} />
                           ) : (
-                            <Coins size={14} color={BRIGHT} />
+                            <Coins size={14} strokeWidth={2.5} />
                           )}
                           {(currency === "scroll"
                             ? tax.value * SCROLL_RATE
@@ -996,34 +989,77 @@ export const ValueListPage: React.FC<ValueListPageProps> = ({ items }) => {
                           ).toLocaleString()}
                         </>
                       ) : (
-                        <span style={{ color: FOG }}>No tax</span>
+                        <span style={{ opacity: 0.45 }}>No tax</span>
                       )}
                     </div>
                     <div
-                      style={{ display: "flex", alignItems: "center", gap: 4, fontWeight: 700, color: demandColor }}
+                      style={{
+                        display: "flex",
+                        flexDirection: "column",
+                        gap: 4,
+                        fontWeight: 900,
+                        fontFamily: "'Inter', 'Arial Black', sans-serif",
+                        color: demandColor,
+                      }}
                     >
-                      <Flame size={14} color={demandColor} />
-                      {item.demand}/10 {demandLabel}
+                      <span style={{ display: "flex", alignItems: "center", gap: 4 }}>
+                        <Flame size={14} strokeWidth={2.5} />
+                        {item.demand}/10 {demandLabel}
+                      </span>
+                      <span
+                        style={{
+                          display: "block",
+                          height: 8,
+                          width: "100%",
+                          maxWidth: 90,
+                          border: `2px solid ${INK}`,
+                          background: "#fff",
+                          boxSizing: "border-box",
+                        }}
+                      >
+                        <span
+                          style={{
+                            display: "block",
+                            height: "100%",
+                            width: Math.min(100, item.demand * 10) + "%",
+                            background: demandColor,
+                          }}
+                        />
+                      </span>
                     </div>
-                    <div style={{ display: "flex", alignItems: "center", gap: 4, fontWeight: 700 }}>
-                      <Crown size={14} color={BRIGHT} />
-                      P{item.prestige}
-                    </div>
-                    <div style={{ textAlign: "right" }}>
+                    <div
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                        gap: 8,
+                      }}
+                    >
+                      <span
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          gap: 4,
+                          fontWeight: 900,
+                          fontFamily: "'Inter', 'Arial Black', sans-serif",
+                        }}
+                      >
+                        <Crown size={14} strokeWidth={2.5} />
+                        P{item.prestige}
+                      </span>
                       <button
                         type="button"
                         onClick={() => setDetailsItem(item)}
                         style={{
-                          ...buttonStyle,
-                          minHeight: 30,
+                          ...celButton,
+                          minHeight: 32,
                           padding: "5px 12px",
                           fontSize: 10,
-                          background: "linear-gradient(#12311c,#071b10)",
-                          borderColor: "rgba(107,193,128,.35)",
-                          color: "#c4f2ca",
+                          background: AQUA,
+                          color: "#fff",
                         }}
                       >
-                        <Info size={12} />
+                        <Info size={12} strokeWidth={3} />
                         View
                       </button>
                     </div>
@@ -1037,7 +1073,8 @@ export const ValueListPage: React.FC<ValueListPageProps> = ({ items }) => {
                 style={{
                   padding: "36px 20px",
                   textAlign: "center",
-                  color: FOG,
+                  fontWeight: 700,
+                  fontSize: 15,
                 }}
               >
                 No matching items. Try another search or clear your filters.
@@ -1053,33 +1090,31 @@ export const ValueListPage: React.FC<ValueListPageProps> = ({ items }) => {
               justifyContent: "space-between",
               gap: 12,
               flexWrap: "wrap",
-              borderTop: `1px solid ${BORDER}`,
-              marginTop: 12,
-              paddingTop: 16,
+              borderTop: `3px solid ${INK}`,
+              marginTop: 16,
+              paddingTop: 18,
               paddingBottom: 4,
-              minHeight: 66,
-              boxSizing: "border-box",
             }}
           >
-            <span style={labelStyle}>
+            <span style={celLabel}>
               Showing {rangeStart}-{rangeEnd} of {filtered.length}
             </span>
-            <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
               <button
                 type="button"
                 disabled={safePage <= 1}
                 onClick={() => goToPage(safePage - 1)}
                 style={{
-                  ...buttonStyle,
-                  borderRadius: 99,
-                  padding: "7px 12px",
-                  opacity: safePage <= 1 ? 0.35 : 1,
+                  ...celButton,
+                  padding: "8px 12px",
+                  opacity: safePage <= 1 ? 1 : 1,
+                  background: safePage <= 1 ? "#d8d8d2" : SUNSET,
                 }}
               >
-                <ChevronLeft size={14} />
+                <ChevronLeft size={14} strokeWidth={3} />
                 Previous
               </button>
-              <span style={{ ...labelStyle, color: INK }}>
+              <span style={{ ...celLabel, fontSize: 13 }}>
                 {safePage} / {totalPages}
               </span>
               <button
@@ -1087,14 +1122,13 @@ export const ValueListPage: React.FC<ValueListPageProps> = ({ items }) => {
                 disabled={safePage >= totalPages}
                 onClick={() => goToPage(safePage + 1)}
                 style={{
-                  ...buttonStyle,
-                  borderRadius: 99,
-                  padding: "7px 12px",
-                  opacity: safePage >= totalPages ? 0.35 : 1,
+                  ...celButton,
+                  padding: "8px 12px",
+                  background: safePage >= totalPages ? "#d8d8d2" : SUNSET,
                 }}
               >
                 Next
-                <ChevronRight size={14} />
+                <ChevronRight size={14} strokeWidth={3} />
               </button>
             </div>
           </div>
@@ -1107,29 +1141,42 @@ export const ValueListPage: React.FC<ValueListPageProps> = ({ items }) => {
         {/* Details modal */}
         {detailsItem && (
           <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
+            className="fixed inset-0 z-50 flex items-center justify-center p-4"
+            style={{ background: "rgba(26,26,46,0.55)" }}
             onClick={() => setDetailsItem(null)}
           >
             <div
               className="w-full max-w-md"
               style={{
-                ...panelStyle,
-                background: SURFACE,
-                boxShadow: "0 24px 100px rgba(0,0,0,.8)",
+                ...celPanel,
+                background: CEL_WHITE,
+                boxShadow: `6px 6px 0 ${INK}`,
               }}
               onClick={(e) => e.stopPropagation()}
             >
               <div
                 style={{
                   display: "flex",
-                  alignItems: "start",
+                  alignItems: "center",
                   justifyContent: "space-between",
                   gap: 16,
-                  padding: 24,
-                  borderBottom: `1px solid ${BORDER}`,
+                  padding: 18,
+                  borderBottom: `3px solid ${INK}`,
+                  background: SUNSET,
                 }}
               >
-                <h3 style={{ ...headingStyle, fontSize: 26 }}>
+                <h3
+                  style={{
+                    fontFamily: "'Inter', 'Arial Black', sans-serif",
+                    fontWeight: 900,
+                    fontSize: 22,
+                    lineHeight: 1.05,
+                    textTransform: "uppercase",
+                    letterSpacing: "-0.02em",
+                    margin: 0,
+                    color: INK,
+                  }}
+                >
                   {detailsItem.name}
                 </h3>
                 <button
@@ -1137,62 +1184,68 @@ export const ValueListPage: React.FC<ValueListPageProps> = ({ items }) => {
                   onClick={() => setDetailsItem(null)}
                   aria-label="Close details"
                   style={{
-                    ...buttonStyle,
-                    padding: 8,
-                    minWidth: 34,
-                    borderRadius: 99,
+                    ...celButton,
+                    padding: 6,
+                    minWidth: 38,
+                    background: "#fff",
                   }}
                 >
-                  <X size={16} />
+                  <X size={16} strokeWidth={3} />
                 </button>
               </div>
 
-              <div style={{ padding: 24, display: "flex", flexDirection: "column", gap: 16 }}>
-                <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
+              <div
+                style={{
+                  padding: 20,
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: 16,
+                }}
+              >
+                <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
                   <span
                     style={{
-                      width: 104,
-                      height: 104,
+                      width: 96,
+                      height: 96,
                       display: "inline-flex",
                       alignItems: "center",
                       justifyContent: "center",
                       flexShrink: 0,
-                      background: `linear-gradient(145deg,${
-                        RARITY_COLORS[getRarity(detailsItem)] || RARITY_COLORS.Common
-                      },#090503)`,
-                      clipPath:
-                        "polygon(50% 0%,95% 25%,95% 75%,50% 100%,5% 75%,5% 25%)",
+                      background: "#fff",
+                      border: `3px solid ${INK}`,
+                      boxShadow: `4px 4px 0 ${INK}`,
                     }}
                   >
-                    <ItemImage item={detailsItem} size={88} />
+                    <ItemImage item={detailsItem} size={80} />
                   </span>
                   <div>
-                    <span
+                    <RarityBadge rarity={getRarity(detailsItem)} />
+                    <div
                       style={{
-                        display: "inline-flex",
-                        padding: "4px 12px",
-                        fontSize: 10,
-                        fontWeight: 700,
-                        letterSpacing: ".08em",
-                        textTransform: "uppercase",
-                        border: "1px solid rgba(255,255,255,.3)",
-                        borderRadius: 99,
-                        background: `linear-gradient(#1e130a,${
-                          RARITY_COLORS[getRarity(detailsItem)] || RARITY_COLORS.Common
-                        })`,
-                        color: INK,
+                        display: "flex",
+                        alignItems: "center",
+                        gap: 6,
+                        fontSize: 22,
+                        marginTop: 12,
+                        fontWeight: 900,
+                        fontFamily: "'Inter', 'Arial Black', sans-serif",
                       }}
                     >
-                      {getRarity(detailsItem)}
-                    </span>
-                    <div style={{ fontSize: 22, marginTop: 12, fontWeight: 700 }}>
                       {currency === "viz" ? (
-                        <Gem size={20} color={BRIGHT} />
+                        <Gem size={20} strokeWidth={2.5} />
                       ) : (
-                        <Coins size={20} color={BRIGHT} />
-                      )}{" "}
-                      {formatValue(detailsItem.value)}{" "}
-                      <span style={{ ...labelStyle, fontSize: 12 }}>{currencyUnit}</span>
+                        <Coins size={20} strokeWidth={2.5} />
+                      )}
+                      {formatValue(detailsItem.value)}
+                      <span
+                        style={{
+                          ...celLabel,
+                          fontSize: 11,
+                          opacity: 0.6,
+                        }}
+                      >
+                        {currencyUnit}
+                      </span>
                     </div>
                   </div>
                 </div>
@@ -1201,41 +1254,51 @@ export const ValueListPage: React.FC<ValueListPageProps> = ({ items }) => {
                   style={{
                     display: "grid",
                     gridTemplateColumns: "repeat(2,minmax(0,1fr))",
-                    gap: 10,
+                    gap: 12,
                   }}
                 >
                   {[
                     {
                       name: getTax(detailsItem).label,
-                      value: getTax(detailsItem).value,
-                      icon: getTax(detailsItem).label === "Gem Tax" ? <Gem size={18} color={BRIGHT} /> : <Coins size={18} color={BRIGHT} />,
+                      value: getTax(detailsItem).value > 0
+                        ? `${(currency === "scroll"
+                            ? getTax(detailsItem).value * SCROLL_RATE
+                            : getTax(detailsItem).value
+                          ).toLocaleString()} ${taxUnit}`
+                        : "None",
+                      icon:
+                        getTax(detailsItem).label === "Gem Tax" ? (
+                          <Gem size={16} strokeWidth={2.5} />
+                        ) : (
+                          <Coins size={16} strokeWidth={2.5} />
+                        ),
                     },
                     {
                       name: "Demand",
                       value: `${detailsItem.demand}/10`,
-                      icon: <Flame size={18} color={BRIGHT} />,
+                      icon: <Flame size={16} strokeWidth={2.5} />,
                     },
                     {
                       name: "Prestige",
                       value: `P${detailsItem.prestige}`,
-                      icon: <Crown size={18} color={BRIGHT} />,
+                      icon: <Crown size={16} strokeWidth={2.5} />,
                     },
                     {
                       name: "Trend",
                       value: detailsItem.rateOfChange,
                       icon:
                         detailsItem.rateOfChange === "Rising" ? (
-                          <TrendingUp size={18} color="#7ddb8f" />
+                          <TrendingUp size={16} strokeWidth={2.5} />
                         ) : detailsItem.rateOfChange === "Falling" ? (
-                          <TrendingDown size={18} color="#e07070" />
+                          <TrendingDown size={16} strokeWidth={2.5} />
                         ) : (
-                          <Minus size={18} color={FOG} />
+                          <Minus size={16} strokeWidth={2.5} />
                         ),
                     },
                     {
                       name: "Status",
                       value: detailsItem.status,
-                      icon: <Info size={18} color={BRIGHT} />,
+                      icon: <Info size={16} strokeWidth={2.5} />,
                     },
                   ].map((stat) => (
                     <div
@@ -1243,30 +1306,26 @@ export const ValueListPage: React.FC<ValueListPageProps> = ({ items }) => {
                       style={{
                         display: "flex",
                         alignItems: "center",
-                        gap: 9,
-                        padding: "8px 12px",
-                        border: `1px solid ${BORDER}`,
-                        borderRadius: "14px 4px 14px 4px",
-                        background: "rgba(0,0,0,.16)",
+                        gap: 10,
+                        padding: "9px 12px",
+                        border: `3px solid ${INK}`,
+                        background: "#fff",
                         minWidth: 0,
                         boxSizing: "border-box",
-                        minHeight: 48,
                       }}
                     >
                       {stat.icon}
-                      <div>
+                      <div style={{ minWidth: 0 }}>
+                        <div style={{ ...celLabel, fontSize: 9 }}>{stat.name}</div>
                         <div
                           style={{
-                            ...labelStyle,
-                            fontSize: 9,
-                            lineHeight: "12px",
-                            letterSpacing: ".1em",
+                            fontWeight: 900,
+                            fontSize: 14,
+                            lineHeight: "18px",
+                            fontFamily: "'Inter', 'Arial Black', sans-serif",
                           }}
                         >
-                          {stat.name}
-                        </div>
-                        <div style={{ fontWeight: 700, fontSize: 14, lineHeight: "18px" }}>
-                          {stat.value || "None"}
+                          {stat.value}
                         </div>
                       </div>
                     </div>
@@ -1274,13 +1333,16 @@ export const ValueListPage: React.FC<ValueListPageProps> = ({ items }) => {
                 </div>
 
                 <div>
-                  <div style={{ ...labelStyle, marginBottom: 6 }}>Obtained From</div>
+                  <div style={{ ...celLabel, marginBottom: 6 }}>Obtained From</div>
                   <p
                     style={{
                       margin: 0,
-                      color: FOG,
-                      fontSize: 15,
+                      fontWeight: 700,
+                      fontSize: 14,
                       lineHeight: 1.5,
+                      padding: "10px 12px",
+                      border: `3px solid ${INK}`,
+                      background: "#fff",
                     }}
                   >
                     {detailsItem.obtainedFrom || "Unknown"}
