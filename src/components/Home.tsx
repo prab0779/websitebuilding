@@ -21,6 +21,7 @@ import {
   PaperGrain,
   tiltFor,
 } from "../Shared/cutout";
+import type { Item } from "../types/Item";
 
 interface HomeProps {
   items?: Item[];

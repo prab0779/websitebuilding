@@ -316,7 +316,7 @@ export const TradeAdsPage: React.FC<TradeAdsPageProps> = ({ items }) => {
             >
               <div className="flex items-center gap-2">
                 <img
-                  src={ad.authorAvatar}
+                  src={ad.authorAvatar ?? ""}
                   className="w-8 h-8 rounded-full object-cover"
                   style={{ border: `2px solid ${INK}` }}
                   alt={ad.authorName}

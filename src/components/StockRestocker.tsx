@@ -91,8 +91,8 @@ export const StockRestocker: React.FC = () => {
 
   const pad = (n: number) => String(n).padStart(2, "0");
 
-  const renderSlot = (item: ReturnType<typeof getDisplayItem>, index: number) => {
-    const expired = slotExpired(item, index);
+  const renderSlot = (item: ReturnType<typeof getDisplayItem>, _index: number) => {
+    const expired = slotExpired(item);
 
     if (!expired && item) {
       return (

@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { ChevronDown } from "lucide-react";
-import { INK, PAPER, RED, FONT_DISPLAY, tiltFor } from "../Shared/cutout";
+import { INK, PAPER, RED, GOLD, FONT_DISPLAY, tiltFor } from "../Shared/cutout";
 
 interface FAQItem {
   question: string;
