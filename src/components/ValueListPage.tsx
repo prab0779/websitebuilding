@@ -8,11 +8,9 @@ import {
   ChevronRight,
   X,
   Info,
-  Gem,
-  Coins,
-  Crown,
   Flame,
 } from "lucide-react";
+import { GameIcon } from "./GameIcon";
 import { Item } from "../types/Item";
 import { DisplayAd } from "./DisplayAd";
 import { getItemImageUrl } from "../lib/supabase";
@@ -542,11 +540,7 @@ export const ValueListPage: React.FC<ValueListPageProps> = ({ items }) => {
                       border: `2px solid ${INK}`,
                     })}
                   >
-                    {u === "viz" ? (
-                      <Gem size={15} strokeWidth={2.5} />
-                    ) : (
-                      <Coins size={15} strokeWidth={2.5} />
-                    )}
+                    <GameIcon name={u === "viz" ? "viz" : "scroll"} size={15} />
                     {u === "viz" ? "Viz" : "Scrolls"}
                   </button>
                 ))}
@@ -825,11 +819,7 @@ export const ValueListPage: React.FC<ValueListPageProps> = ({ items }) => {
                           fontSize: 13,
                         }}
                       >
-                        {currency === "viz" ? (
-                          <Gem size={15} strokeWidth={2.5} />
-                        ) : (
-                          <Coins size={15} strokeWidth={2.5} />
-                        )}
+                        <GameIcon name={currency === "viz" ? "viz" : "scroll"} size={15} />
                         {formatValue(item.value)}
                         <span
                           style={{
@@ -861,11 +851,7 @@ export const ValueListPage: React.FC<ValueListPageProps> = ({ items }) => {
                     >
                       {tax.value > 0 ? (
                         <>
-                          {tax.label === "Gem Tax" ? (
-                            <Gem size={15} strokeWidth={2.5} />
-                          ) : (
-                            <Coins size={15} strokeWidth={2.5} />
-                          )}
+                          <GameIcon name={tax.label === "Gem Tax" ? "gem" : "gold"} size={15} />
                           {(currency === "scroll"
                             ? tax.value * SCROLL_RATE
                             : tax.value
@@ -929,7 +915,7 @@ export const ValueListPage: React.FC<ValueListPageProps> = ({ items }) => {
                         fontSize: 13,
                       }}
                     >
-                      <Crown size={15} strokeWidth={2.5} />
+                      <GameIcon name="prestige" size={15} />
                       P{item.prestige}
                     </div>
 
@@ -1062,11 +1048,7 @@ export const ValueListPage: React.FC<ValueListPageProps> = ({ items }) => {
                         fontSize: 12,
                       }}
                     >
-                      {currency === "viz" ? (
-                        <Gem size={14} strokeWidth={2.5} />
-                      ) : (
-                        <Coins size={14} strokeWidth={2.5} />
-                      )}
+                      <GameIcon name={currency === "viz" ? "viz" : "scroll"} size={14} />
                       {formatValue(item.value)}
                     </div>
                     <div
@@ -1080,11 +1062,7 @@ export const ValueListPage: React.FC<ValueListPageProps> = ({ items }) => {
                     >
                       {tax.value > 0 ? (
                         <>
-                          {tax.label === "Gem Tax" ? (
-                            <Gem size={14} strokeWidth={2.5} />
-                          ) : (
-                            <Coins size={14} strokeWidth={2.5} />
-                          )}
+                          <GameIcon name={tax.label === "Gem Tax" ? "gem" : "gold"} size={14} />
                           {(currency === "scroll"
                             ? tax.value * SCROLL_RATE
                             : tax.value
@@ -1147,7 +1125,7 @@ export const ValueListPage: React.FC<ValueListPageProps> = ({ items }) => {
                           fontSize: 12,
                         }}
                       >
-                        <Crown size={14} strokeWidth={2.5} />
+                        <GameIcon name="prestige" size={14} />
                         P{item.prestige}
                       </span>
                       <button
@@ -1348,11 +1326,7 @@ export const ValueListPage: React.FC<ValueListPageProps> = ({ items }) => {
                         fontSize: 20,
                       }}
                     >
-                      {currency === "viz" ? (
-                        <Gem size={20} strokeWidth={2.5} />
-                      ) : (
-                        <Coins size={20} strokeWidth={2.5} />
-                      )}
+                      <GameIcon name={currency === "viz" ? "viz" : "scroll"} size={20} />
                       {formatValue(detailsItem.value)}
                       <span
                         style={{
@@ -1386,12 +1360,12 @@ export const ValueListPage: React.FC<ValueListPageProps> = ({ items }) => {
                               : getTax(detailsItem).value
                             ).toLocaleString()} ${taxUnit}`
                           : "None",
-                      icon:
-                        getTax(detailsItem).label === "Gem Tax" ? (
-                          <Gem size={16} strokeWidth={2.5} />
-                        ) : (
-                          <Coins size={16} strokeWidth={2.5} />
-                        ),
+                      icon: (
+                        <GameIcon
+                          name={getTax(detailsItem).label === "Gem Tax" ? "gem" : "gold"}
+                          size={16}
+                        />
+                      ),
                     },
                     {
                       name: "Demand",
@@ -1401,7 +1375,7 @@ export const ValueListPage: React.FC<ValueListPageProps> = ({ items }) => {
                     {
                       name: "Prestige",
                       value: `P${detailsItem.prestige}`,
-                      icon: <Crown size={16} strokeWidth={2.5} />,
+                      icon: <GameIcon name="prestige" size={16} />,
                     },
                     {
                       name: "Trend",
