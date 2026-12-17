@@ -32,11 +32,27 @@ async function verifyAdmin(req: Request): Promise<string | null> {
   });
   const { data: adminRow } = await adminClient
     .from("admin_users")
-    .select("user_id")
+    .select("user_id, role")
     .eq("user_id", user.id)
     .maybeSingle();
 
-  return adminRow ? user.id : null;
+  // Repository writes are an administrator-only capability; moderators are excluded.
+  if (!adminRow || (adminRow as any).role !== "admin") return null;
+
+  return user.id;
+}
+
+const ALLOWED_IMAGE_EXT = /\.(png|webp|jpg|jpeg|gif|svg)$/i;
+const MAX_UPLOAD_BYTES = 8 * 1024 * 1024;
+
+// Filenames are attacker-controlled request body values and are concatenated into a
+// GitHub contents path, so they must not contain path separators or traversal segments.
+function isSafeFilename(name: unknown): name is string {
+  if (typeof name !== "string") return false;
+  if (name.length === 0 || name.length > 120) return false;
+  if (!/^[A-Za-z0-9._-]+$/.test(name)) return false;
+  if (name.startsWith(".") || name.includes("..")) return false;
+  return ALLOWED_IMAGE_EXT.test(name);
 }
 
 async function ghFetch(path: string, options: RequestInit = {}) {
@@ -104,6 +120,14 @@ Deno.serve(async (req: Request) => {
         return jsonResponse({ error: "filename and content (base64) required" }, 400);
       }
 
+      if (!isSafeFilename(filename)) {
+        return jsonResponse({ error: "Invalid filename. Use a simple image filename." }, 400);
+      }
+
+      if (typeof content !== "string" || content.length > MAX_UPLOAD_BYTES * 1.4) {
+        return jsonResponse({ error: "File is too large." }, 400);
+      }
+
       // Check if file exists to get sha for update
       let sha: string | undefined;
       try {
@@ -135,6 +159,10 @@ Deno.serve(async (req: Request) => {
         return jsonResponse({ error: "filename and sha required" }, 400);
       }
 
+      if (!isSafeFilename(filename)) {
+        return jsonResponse({ error: "Invalid filename." }, 400);
+      }
+
       await ghFetch(`public/${filename}`, {
         method: "DELETE",
         body: JSON.stringify({
@@ -154,6 +182,10 @@ Deno.serve(async (req: Request) => {
 
       if (!oldFilename || !newFilename || !sha) {
         return jsonResponse({ error: "oldFilename, newFilename, and sha required" }, 400);
+      }
+
+      if (!isSafeFilename(oldFilename) || !isSafeFilename(newFilename)) {
+        return jsonResponse({ error: "Invalid filename." }, 400);
       }
 
       // Get the file content
@@ -185,9 +217,7 @@ Deno.serve(async (req: Request) => {
 
     return jsonResponse({ error: "Invalid action. Use ?action=list|upload|delete|rename" }, 400);
   } catch (err) {
-    return jsonResponse(
-      { error: err instanceof Error ? err.message : "Unknown error" },
-      500
-    );
+    console.error("github-files error:", err);
+    return jsonResponse({ error: "Request failed" }, 500);
   }
 });

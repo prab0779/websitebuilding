@@ -1,0 +1,13 @@
+{
+  "projectId": "66819007",
+  "functions": {
+    "github-files": {
+      "hasChanged": true,
+      "hash": "ef205a2867b324485fefb571bd9672b6848a2ef0a71f551fadbd1cde8666ebd1"
+    },
+    "list-users": {
+      "hasChanged": false,
+      "hash": "b3eaa7ab145af367e4b35872c36b5edc01b39f3317e071e89faee8de3e279df8"
+    }
+  }
+}

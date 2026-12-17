@@ -95,11 +95,8 @@ export const useValueChanges = () => {
       setPage(pageToFetch);
       setError(null);
     } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Failed to fetch value changes"
-      );
+      console.error("Error fetching value changes:", err);
+      setError("Failed to load value changes. Please try again later.");
     } finally {
       setLoading(false);
       setLoadingMore(false);

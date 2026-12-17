@@ -59,7 +59,7 @@ export const useTradeAds = () => {
       setTotal(count ?? 0);
       setError(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to fetch trade ads");
+      setError("Failed to load trade ads. Please try again later.");
       console.error("Error fetching trade ads:", err);
     } finally {
       setLoading(false);
@@ -159,10 +159,8 @@ export const useTradeAds = () => {
 
       return { data, error: null };
     } catch (err) {
-      const error =
-        err instanceof Error ? err.message : "Failed to create trade ad";
       console.error("Insert error:", err);
-      return { data: null, error };
+      return { data: null, error: "Failed to create trade ad. Please try again." };
     }
   };
 
@@ -171,10 +169,17 @@ export const useTradeAds = () => {
     status: "completed" | "cancelled"
   ) => {
     try {
+      const { data: sessionData } = await supabase.auth.getSession();
+      const userId = sessionData?.session?.user?.id;
+      if (!userId) {
+        return { error: "Not authenticated" };
+      }
+
       const { error } = await supabase
         .from("trade_ads")
         .update({ status })
-        .eq("id", id);
+        .eq("id", id)
+        .eq("user_id", userId);
 
       if (error) throw error;
 
@@ -183,11 +188,8 @@ export const useTradeAds = () => {
 
       return { error: null };
     } catch (err) {
-      const error =
-        err instanceof Error
-          ? err.message
-          : "Failed to update trade ad";
-      return { error };
+      console.error("Update trade ad error:", err);
+      return { error: "Failed to update trade ad. Please try again." };
     }
   };
 
