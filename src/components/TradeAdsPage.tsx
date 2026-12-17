@@ -136,31 +136,52 @@ export const TradeAdsPage: React.FC<TradeAdsPageProps> = ({ items }) => {
         </span>
       </div>
 
-      <div className="flex gap-3 overflow-x-auto pb-2 scrollbar-thin snap-x snap-mandatory scroll-smooth">
+      <div className="flex flex-wrap gap-3">
         {stripItems.map((i, idx) => (
           <div
             key={`${i.itemName}-${idx}`}
-            className="relative p-2 sm:p-3 flex flex-col items-center min-w-[90px] snap-start"
+            className="relative p-2 sm:p-3 flex flex-col items-center justify-start"
             style={{
+              boxSizing: "border-box",
+              width: 104,
+              height: 132,
+              flex: "0 0 104px",
               background: PAPER,
               border: `2px solid ${INK}`,
               boxShadow: `2px 2px 0 ${INK}`,
               transform: `rotate(${tiltFor(i.itemName) * 2}deg)`,
             }}
           >
-            {renderItemIcon(i.emoji, i.itemName)}
+            <span
+              className="flex items-center justify-center"
+              style={{ width: 48, height: 48, marginTop: 8 }}
+            >
+              {renderItemIcon(i.emoji, i.itemName)}
+            </span>
             <p
-              className="text-[11px] sm:text-xs truncate w-full text-center mt-1"
-              style={{ fontFamily: FONT_DISPLAY, fontSize: 11, textTransform: "uppercase", color: INK }}
+              className="w-full text-center mt-1 px-0.5"
+              style={{
+                fontFamily: FONT_DISPLAY,
+                fontSize: 10,
+                lineHeight: 1.25,
+                textTransform: "uppercase",
+                color: INK,
+                display: "-webkit-box",
+                WebkitLineClamp: 2,
+                WebkitBoxOrient: "vertical",
+                overflow: "hidden",
+              }}
             >
               {i.itemName}
             </p>
             {i.quantity > 1 && (
               <span
-                className="absolute top-1 left-1 text-[10px] px-1"
+                className="absolute top-1 left-1"
                 style={{
                   fontFamily: FONT_HEAVY,
                   fontSize: 9,
+                  lineHeight: 1,
+                  padding: "2px 4px",
                   background: GOLD,
                   color: INK,
                   border: `1px solid ${INK}`,
