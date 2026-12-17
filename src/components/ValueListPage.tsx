@@ -410,13 +410,7 @@ export const ValueListPage: React.FC<ValueListPageProps> = ({ items }) => {
           <WashiTape rotate={-4} color={GOLD} />
 
           <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "minmax(0,1.05fr) minmax(0,1.15fr) 340px",
-              gap: 20,
-              alignItems: "center",
-            }}
-            className="max-md:grid-cols-1 max-md:gap-4"
+            className="grid grid-cols-1 gap-5 md:grid-cols-[minmax(0,1.05fr)_minmax(0,1.15fr)_340px] md:gap-5 md:items-center"
           >
             <div>
               <h2
@@ -514,13 +508,7 @@ export const ValueListPage: React.FC<ValueListPageProps> = ({ items }) => {
               >
                 Display value as
               </div>
-              <div
-                style={{
-                  display: "grid",
-                  gridTemplateColumns: "repeat(2,minmax(0,1fr))",
-                  gap: 12,
-                }}
-              >
+              <div className="grid grid-cols-2" style={{ gap: 12 }}>
                 {(["viz", "scroll"] as Currency[]).map((u, idx) => (
                   <button
                     type="button"
@@ -606,15 +594,8 @@ export const ValueListPage: React.FC<ValueListPageProps> = ({ items }) => {
 
             {advancedOpen && (
               <div
-                style={{
-                  display: "grid",
-                  gridTemplateColumns: "repeat(3,minmax(0,1fr))",
-                  gap: 14,
-                  marginTop: 16,
-                  paddingTop: 16,
-                  borderTop: `2px dashed ${INK}`,
-                }}
-                className="max-md:grid-cols-1"
+                className="grid grid-cols-1 gap-3.5 sm:grid-cols-3 sm:gap-3.5"
+                style={{ marginTop: 16, paddingTop: 16, borderTop: `2px dashed ${INK}` }}
               >
                 {select(
                   "Sort",
