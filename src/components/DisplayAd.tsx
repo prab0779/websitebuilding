@@ -38,7 +38,9 @@ export const DisplayAd: React.FC<DisplayAdProps> = ({ className = "" }) => {
     pushed.current = true;
     try {
       (window.adsbygoogle = window.adsbygoogle || []).push({});
-    } catch (_) {}
+    } catch {
+      // Ad blockers can make the push throw; ads are optional so ignore.
+    }
   }, [visible]);
 
   return (

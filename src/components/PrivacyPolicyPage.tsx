@@ -1,39 +1,105 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, Shield } from "lucide-react";
-import GradientText from "../Shared/GradientText";
+import { INK, PAPER_WARM, RED, GOLD, FONT_DISPLAY, FONT_HEAVY, halftone } from "../Shared/cutout";
 
 const Section: React.FC<{ title: string; children: React.ReactNode }> = ({ title, children }) => (
   <div className="mb-10">
-    <h2 className="text-lg font-semibold text-white mb-3 border-b border-white/10 pb-2">{title}</h2>
-    <div className="text-gray-400 leading-relaxed space-y-3 text-sm">{children}</div>
+    <h2
+      className="mb-3 pb-2"
+      style={{
+        fontFamily: FONT_DISPLAY,
+        fontSize: 19,
+        letterSpacing: "0.03em",
+        textTransform: "uppercase",
+        color: INK,
+        borderBottom: `2px solid ${INK}`,
+      }}
+    >
+      {title}
+    </h2>
+    <div
+      className="leading-relaxed space-y-3"
+      style={{ color: INK, opacity: 0.78, fontSize: 14, fontWeight: 600 }}
+    >
+      {children}
+    </div>
   </div>
 );
 
+const linkStyle: React.CSSProperties = { color: RED, textDecoration: "underline" };
+
 export const PrivacyPolicyPage: React.FC = () => {
   return (
-    <div className="max-w-3xl mx-auto px-6 py-14">
+    <div
+      className="max-w-3xl mx-auto px-6 py-14"
+      style={{ color: INK, fontFamily: "Arial, sans-serif" }}
+    >
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0"
+        style={{ color: INK, opacity: 0.04, ...halftone }}
+      />
 
       <Link
         to="/"
-        className="inline-flex items-center gap-2 text-gray-400 hover:text-white transition mb-10 text-sm"
+        className="inline-flex items-center gap-2 transition mb-10 text-sm"
+        style={{ fontFamily: FONT_HEAVY, fontSize: 12, color: INK }}
       >
-        <ArrowLeft className="w-4 h-4" />
+        <ArrowLeft className="w-4 h-4" strokeWidth={3} />
         Back to Home
       </Link>
 
       <div className="flex items-center gap-3 mb-2">
-        <Shield className="w-7 h-7 text-yellow-500" />
-        <GradientText variant="gold" className="text-3xl font-bold">
-          Privacy Policy
-        </GradientText>
+        <span
+          style={{
+            width: 44,
+            height: 44,
+            display: "inline-flex",
+            alignItems: "center",
+            justifyContent: "center",
+            background: GOLD,
+            border: `3px solid ${INK}`,
+            boxShadow: `3px 3px 0 ${INK}`,
+            transform: "rotate(-3deg)",
+          }}
+        >
+          <Shield className="w-6 h-6" style={{ color: INK }} strokeWidth={2.5} />
+        </span>
+        <h1
+          style={{
+            fontFamily: FONT_HEAVY,
+            fontSize: "clamp(1.8rem, 5vw, 2.6rem)",
+            margin: 0,
+            transform: "rotate(-1.5deg)",
+          }}
+        >
+          Privacy{" "}
+          <span
+            style={{
+              display: "inline-block",
+              fontFamily: FONT_DISPLAY,
+              color: PAPER_WARM,
+              background: RED,
+              padding: "0 0.09em",
+              transform: "rotate(2deg) skew(-6deg)",
+            }}
+          >
+            Policy
+          </span>
+        </h1>
       </div>
-      <p className="text-gray-500 text-sm mb-10">Last updated: May 3, 2026</p>
+      <p
+        className="mb-10"
+        style={{ fontFamily: FONT_DISPLAY, fontSize: 12, letterSpacing: "0.1em", textTransform: "uppercase", color: INK, opacity: 0.55 }}
+      >
+        Last updated: May 3, 2026
+      </p>
 
       <Section title="1. Introduction">
         <p>
-          Welcome to <strong className="text-gray-300">AOT:R Value Hub</strong> ("we", "us", or "our"), operated at{" "}
-          <span className="text-gray-300">aotrvalue.com</span>. This Privacy Policy explains how we collect, use, and
+          Welcome to <strong>AOT:R Value Hub</strong> ("we", "us", or "our"), operated at{" "}
+          <span>aotrvalue.com</span>. This Privacy Policy explains how we collect, use, and
           protect information when you visit our website.
         </p>
         <p>
@@ -46,19 +112,19 @@ export const PrivacyPolicyPage: React.FC = () => {
         <p>We may collect the following types of information:</p>
         <ul className="list-disc list-inside space-y-1 ml-2">
           <li>
-            <strong className="text-gray-300">Account information</strong> — email address when you
+            <strong>Account information</strong> — email address when you
             register or log in.
           </li>
           <li>
-            <strong className="text-gray-300">Trade advertisements</strong> — content you voluntarily submit, such as
+            <strong>Trade advertisements</strong> — content you voluntarily submit, such as
             trade posts and Discord usernames.
           </li>
           <li>
-            <strong className="text-gray-300">Usage data</strong> — anonymous data such as pages visited and time
+            <strong>Usage data</strong> — anonymous data such as pages visited and time
             spent, collected via standard web analytics.
           </li>
           <li>
-            <strong className="text-gray-300">Cookies</strong> — small files stored in your browser to maintain your
+            <strong>Cookies</strong> — small files stored in your browser to maintain your
             session and preferences.
           </li>
         </ul>
@@ -72,14 +138,14 @@ export const PrivacyPolicyPage: React.FC = () => {
           <li>Display trade advertisements you create.</li>
           <li>Authenticate your account securely.</li>
           <li>Improve the website experience through aggregate analytics.</li>
-        
+
         </ul>
         <p>We do not sell, rent, or trade your personal information to third parties.</p>
       </Section>
 
       <Section title="4. Google AdSense & Third-Party Advertising">
         <p>
-          We use <strong className="text-gray-300">Google AdSense</strong> to display advertisements. Google may use
+          We use <strong>Google AdSense</strong> to display advertisements. Google may use
           cookies and similar technologies to show ads based on your prior visits to this and other websites.
         </p>
         <p>
@@ -88,7 +154,7 @@ export const PrivacyPolicyPage: React.FC = () => {
             href="https://www.google.com/settings/ads"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-yellow-500 hover:text-yellow-400 underline"
+            style={linkStyle}
           >
             Google Ad Settings
           </a>{" "}
@@ -97,7 +163,7 @@ export const PrivacyPolicyPage: React.FC = () => {
             href="https://www.aboutads.info/choices"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-yellow-500 hover:text-yellow-400 underline"
+            style={linkStyle}
           >
             aboutads.info
           </a>
@@ -107,7 +173,7 @@ export const PrivacyPolicyPage: React.FC = () => {
 
       <Section title="5. Data Storage & Security">
         <p>
-          User data is stored securely using <strong className="text-gray-300">Supabase</strong>, which employs
+          User data is stored securely using <strong>Supabase</strong>, which employs
           industry-standard encryption in transit and at rest. We implement reasonable security measures, but no
           method of transmission over the internet is 100% secure.
         </p>
@@ -126,7 +192,7 @@ export const PrivacyPolicyPage: React.FC = () => {
             href="https://discord.gg/tradingcorps"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-yellow-500 hover:text-yellow-400 underline"
+            style={linkStyle}
           >
             Discord server
           </a>
@@ -155,7 +221,7 @@ export const PrivacyPolicyPage: React.FC = () => {
             href="https://discord.gg/tradingcorps"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-yellow-500 hover:text-yellow-400 underline"
+            style={linkStyle}
           >
             Discord server
           </a>
@@ -163,9 +229,12 @@ export const PrivacyPolicyPage: React.FC = () => {
         </p>
       </Section>
 
-      <div className="border-t border-white/10 pt-8 flex gap-6 text-sm text-gray-500">
-        <Link to="/terms" className="hover:text-gray-300 transition">Terms of Service</Link>
-        <Link to="/" className="hover:text-gray-300 transition">Home</Link>
+      <div
+        className="pt-8 flex gap-6 text-sm"
+        style={{ borderTop: `2px dashed ${INK}`, fontFamily: FONT_HEAVY, fontSize: 12 }}
+      >
+        <Link to="/terms" style={{ color: RED }}>Terms of Service</Link>
+        <Link to="/" style={{ color: INK }}>Home</Link>
       </div>
 
     </div>

@@ -1,10 +1,17 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useStockRotation } from "../hooks/useStockRotation";
 import { useItemsContext } from "../contexts/ItemsContext";
-import BorderGlow from "../Shared/BorderGlow";
-import Counter from "../Shared/Counter";
-import GradientText from "../Shared/GradientText";
 import { getItemImageUrl } from "../lib/supabase";
+import {
+  INK,
+  PAPER,
+  PAPER_WARM,
+  RED,
+  GOLD,
+  FONT_DISPLAY,
+  FONT_HEAVY,
+  tiltFor,
+} from "../Shared/cutout";
 
 export const StockRestocker: React.FC = () => {
   const { rotation, isExpired } = useStockRotation();
@@ -73,7 +80,7 @@ export const StockRestocker: React.FC = () => {
   const seconds = timeLeft % 60;
 
   // Per-slot expiry: slot is expired if global isExpired OR rotation id is null
-  const slotExpired = (item: ReturnType<typeof getDisplayItem>, index: number) => {
+  const slotExpired = (item: ReturnType<typeof getDisplayItem>) => {
     if (isExpired) return true;
     // If expires_at is set, check per remaining time from now
     if (rotation.expires_at) {
@@ -81,6 +88,8 @@ export const StockRestocker: React.FC = () => {
     }
     return !item;
   };
+
+  const pad = (n: number) => String(n).padStart(2, "0");
 
   const renderSlot = (item: ReturnType<typeof getDisplayItem>, index: number) => {
     const expired = slotExpired(item, index);
@@ -101,11 +110,33 @@ export const StockRestocker: React.FC = () => {
             <span className="text-5xl mb-4">{item.emoji}</span>
           )}
 
-          <div className="text-lg font-bold mb-4 text-center">
-            <GradientText variant="gold">{item.name}</GradientText>
+          <div
+            className="text-center mb-4 leading-tight px-1"
+            style={{
+              fontFamily: FONT_DISPLAY,
+              fontSize: 15,
+              textTransform: "uppercase",
+              letterSpacing: "0.02em",
+              color: INK,
+            }}
+          >
+            {item.name}
           </div>
 
-          <div className="bg-gray-800 text-blue-300 text-center font-bold py-2 rounded-md w-full">
+          <div
+            className="text-center w-full py-2"
+            style={{
+              fontFamily: FONT_DISPLAY,
+              fontSize: 12,
+              letterSpacing: "0.1em",
+              textTransform: "uppercase",
+              background: "#2ecc71",
+              color: INK,
+              border: `2px solid ${INK}`,
+              boxShadow: `2px 2px 0 ${INK}`,
+              transform: "rotate(-1deg)",
+            }}
+          >
             In Stock
           </div>
         </>
@@ -119,10 +150,25 @@ export const StockRestocker: React.FC = () => {
           alt="Waiting for restock"
           className="w-16 h-16 object-contain mb-4 opacity-50"
         />
-        <div className="text-sm font-semibold mb-4 text-center text-white/40 leading-snug">
+        <div
+          className="text-center mb-4 leading-snug"
+          style={{ fontFamily: FONT_HEAVY, fontSize: 12, color: INK, opacity: 0.45 }}
+        >
           Waiting to be<br />updated...
         </div>
-        <div className="bg-gray-800/60 text-white/30 text-center text-xs font-medium py-2 rounded-md w-full">
+        <div
+          className="text-center w-full py-2"
+          style={{
+            fontFamily: FONT_DISPLAY,
+            fontSize: 11,
+            letterSpacing: "0.1em",
+            textTransform: "uppercase",
+            background: PAPER,
+            color: INK,
+            opacity: 0.6,
+            border: `2px dashed ${INK}`,
+          }}
+        >
           Check back soon
         </div>
       </>
@@ -130,71 +176,67 @@ export const StockRestocker: React.FC = () => {
   };
 
   return (
-    <section className="relative z-10 max-w-7xl mx-auto px-4 md:px-6 pb-10 md:pb-14 mt-10">
-
-      <h2 className="text-2xl md:text-3xl font-bold mb-3">
-        <GradientText variant="gold" animationSpeed={6}>
-          Cosmetic Market
-        </GradientText>
-      </h2>
-
-      <div className="mb-6 flex items-center gap-3">
-        <GradientText variant="silver" animationSpeed={6}>
+    <section className="relative z-10">
+      <div className="mb-5 flex flex-wrap items-center gap-3">
+        <span
+          style={{
+            fontFamily: FONT_DISPLAY,
+            fontSize: 13,
+            letterSpacing: "0.1em",
+            textTransform: "uppercase",
+            color: RED,
+          }}
+        >
           Next restock in:
-        </GradientText>
+        </span>
 
-        <div className="flex items-center gap-2">
-          <Counter
-            value={hours}
-            places={[10, 1]}
-            fontSize={20}
-            textColor="#d1d5db"
-            digitStyle={{ width: "1ch", display: "inline-block" }}
-            gradientFrom="transparent"
-            gradientTo="transparent"
-          />
-          <GradientText variant="silver">:</GradientText>
-          <Counter
-            value={minutes}
-            places={[10, 1]}
-            fontSize={20}
-            textColor="#d1d5db"
-            digitStyle={{ width: "1ch", display: "inline-block" }}
-            gradientFrom="transparent"
-            gradientTo="transparent"
-          />
-          <GradientText variant="silver">:</GradientText>
-          <Counter
-            value={seconds}
-            places={[10, 1]}
-            fontSize={20}
-            textColor="#d1d5db"
-            digitStyle={{ width: "1ch", display: "inline-block" }}
-            gradientFrom="transparent"
-            gradientTo="transparent"
-          />
+        <div className="flex items-center gap-1.5">
+          {[hours, minutes, seconds].map((v, i) => (
+            <React.Fragment key={i}>
+              {i > 0 && (
+                <span style={{ fontFamily: FONT_HEAVY, fontSize: 18, color: INK }}>:</span>
+              )}
+              <span
+                style={{
+                  display: "inline-flex",
+                  justifyContent: "center",
+                  minWidth: 44,
+                  padding: "3px 6px",
+                  fontFamily: FONT_HEAVY,
+                  fontSize: 18,
+                  color: INK,
+                  background: i === 0 ? GOLD : PAPER_WARM,
+                  border: `2px solid ${INK}`,
+                  boxShadow: `2px 2px 0 ${INK}`,
+                  transform: `rotate(${i % 2 ? 1.5 : -1.5}deg)`,
+                }}
+              >
+                {pad(v)}
+              </span>
+            </React.Fragment>
+          ))}
         </div>
       </div>
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        {activeItems.map((item, i) => (
-          <BorderGlow
-            key={i}
-            edgeSensitivity={30}
-            glowColor="40 80 80"
-            backgroundColor="#0c0c0c"
-            borderRadius={20}
-            glowRadius={30}
-            glowIntensity={1}
-            coneSpread={25}
-            animated={false}
-            colors={["#FFD700", "#FFC94D", "#FFB347"]}
-          >
-            <div className="relative rounded-xl p-5 flex flex-col items-center justify-between transition hover:scale-[1.02]">
+        {activeItems.map((item, i) => {
+          const tilt = item ? tiltFor(String(item.id)) * 1.2 : (i % 2 ? 1 : -1);
+
+          return (
+            <div
+              key={i}
+              className="relative p-5 flex flex-col items-center justify-between"
+              style={{
+                background: item ? "#fff" : PAPER,
+                border: `2px solid ${INK}`,
+                boxShadow: `4px 4px 0 ${INK}`,
+                transform: `rotate(${tilt}deg)`,
+              }}
+            >
               {renderSlot(item, i)}
             </div>
-          </BorderGlow>
-        ))}
+          );
+        })}
       </div>
     </section>
   );

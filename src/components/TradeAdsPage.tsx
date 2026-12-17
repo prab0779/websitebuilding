@@ -1,16 +1,25 @@
-import React, { useState, useMemo, useEffect, useCallback } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import { Search, Eye } from "lucide-react";
 import { DisplayAd } from "./DisplayAd";
-import AnimatedItem from "../Shared/AnimatedList";
-import BorderGlow from "../Shared/BorderGlow";
-import GradientText from "../Shared/GradientText";
-import SplitText from "../Shared/SplitText";
-import BlurText from "../Shared/BlurText";
 import { CreateTradeAdModal } from "./CreateTradeAd";
 import { useTradeAds } from "../hooks/useTradeAds";
 import { useAuth } from "../contexts/AuthContext";
 import { Item } from "../types/Item";
 import { getItemImageUrl } from "../lib/supabase";
+import {
+  INK,
+  PAPER,
+  PAPER_WARM,
+  RED,
+  GOLD,
+  FONT_DISPLAY,
+  FONT_HEAVY,
+  cutoutButton,
+  paperLift,
+  tiltFor,
+  PaperGrain,
+  WashiTape,
+} from "../Shared/cutout";
 
 interface TradeAdsPageProps {
   items: Item[];
@@ -32,19 +41,15 @@ export const TradeAdsPage: React.FC<TradeAdsPageProps> = ({ items }) => {
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
-  const [isMobile, setIsMobile] = useState(false);
 
   useEffect(() => {
-    const check = () => {
-      setIsMobile(
-        navigator.maxTouchPoints > 0 ||
-        window.matchMedia("(max-width: 768px)").matches
-      );
-    };
-    check();
-    window.addEventListener("resize", check);
-    return () => window.removeEventListener("resize", check);
-  }, []);
+    const t = setTimeout(() => setDebouncedSearch(searchTerm), 250);
+    return () => clearTimeout(t);
+  }, [searchTerm]);
+
+  useEffect(() => {
+    setPage(1);
+  }, [debouncedSearch]);
 
   const lightweightItems = useMemo(
     () =>
@@ -57,15 +62,6 @@ export const TradeAdsPage: React.FC<TradeAdsPageProps> = ({ items }) => {
     [items]
   );
 
-  useEffect(() => {
-    const t = setTimeout(() => setDebouncedSearch(searchTerm), 250);
-    return () => clearTimeout(t);
-  }, [searchTerm]);
-
-  useEffect(() => {
-    setPage(1);
-  }, [debouncedSearch]);
-
   const filteredTradeAds = useMemo(() => {
     const q = debouncedSearch.toLowerCase();
 
@@ -77,7 +73,7 @@ export const TradeAdsPage: React.FC<TradeAdsPageProps> = ({ items }) => {
     );
   }, [tradeAds, debouncedSearch]);
 
-  const renderItemIcon = useCallback((emoji: string, name: string) => {
+  const renderItemIcon = (emoji: string, name: string) => {
     if (!emoji) return <span>👹</span>;
 
     if (
@@ -98,96 +94,193 @@ export const TradeAdsPage: React.FC<TradeAdsPageProps> = ({ items }) => {
     }
 
     return <span className="text-xl">{emoji}</span>;
-  }, []);
+  };
 
-  const getRelativeTime = useCallback((d: string) => {
+  const getRelativeTime = (d: string) => {
     const diff = Math.floor((Date.now() - new Date(d).getTime()) / 60000);
     if (diff < 60) return `${diff}m ago`;
     if (diff < 1440) return `${Math.floor(diff / 60)}h ago`;
     return `${Math.floor(diff / 1440)}d ago`;
-  }, []);
-
-  const CardWrapper = ({ children }: { children: React.ReactNode }) => {
-    if (isMobile) {
-      return (
-        <div className="bg-[#0c0c0c] border border-white/5 rounded-xl">
-          {children}
-        </div>
-      );
-    }
-
-    return (
-      <BorderGlow
-        edgeSensitivity={30}
-        glowColor="40 80 80"
-        backgroundColor="#0c0c0c"
-        borderRadius={16}
-        glowRadius={30}
-        glowIntensity={1}
-        coneSpread={25}
-        animated={false}
-        colors={["#FFD700","#FFC94D","#FFB347"]}
-      >
-        {children}
-      </BorderGlow>
-    );
   };
 
   if (loading) {
-    return <div className="text-center py-12 text-zinc-400">Loading...</div>;
+    return (
+      <div
+        className="text-center py-12"
+        style={{ fontFamily: FONT_DISPLAY, fontSize: 16, textTransform: "uppercase", color: INK, opacity: 0.6 }}
+      >
+        Loading...
+      </div>
+    );
   }
 
-  return (
-    <div className="max-w-5xl mx-auto px-6 pt-32 pb-16 text-center">
-
-      <SplitText
-        text="Trade Ads"
-        tag="h1"
-        className="text-4xl sm:text-5xl font-extrabold text-[var(--gold-bright)]"
-        delay={40}
-        duration={0.8}
-        ease="power3.out"
-        splitType="chars"
-        from={{ opacity: 0, y: 30 }}
-        to={{ opacity: 1, y: 0 }}
-      />
-
-      <div className="h-0.5 w-20 bg-gradient-to-r from-[var(--gold-soft)] via-[var(--gold-bright)] to-transparent rounded-full mt-3 mx-auto" />
-
-      <div className="mt-6 max-w-xl mx-auto min-h-[80px]">
-        <BlurText
-          text={`Browse and post trade offers from players.\n\nFind upgrades, downgrades, and fair deals. ( New items added )`}
-          delay={120}
-          animateBy="words"
-          direction="top"
-          className="text-lg text-gray-400"
-        />
+  const ItemStrip: React.FC<{ title: string; items: { itemName: string; emoji: string; quantity: number }[] }> = ({
+    title,
+    items: stripItems,
+  }) => (
+    <div>
+      <div className="flex justify-between mb-2 items-center">
+        <span
+          style={{
+            fontFamily: FONT_DISPLAY,
+            fontSize: 13,
+            letterSpacing: "0.08em",
+            textTransform: "uppercase",
+            color: RED,
+          }}
+        >
+          {title}
+        </span>
+        <span style={{ fontSize: 11, fontWeight: 700, color: INK, opacity: 0.55 }}>
+          {stripItems.length} items
+        </span>
       </div>
+
+      <div className="flex gap-3 overflow-x-auto pb-2 scrollbar-thin snap-x snap-mandatory scroll-smooth">
+        {stripItems.map((i, idx) => (
+          <div
+            key={`${i.itemName}-${idx}`}
+            className="relative p-2 sm:p-3 flex flex-col items-center min-w-[90px] snap-start"
+            style={{
+              background: PAPER,
+              border: `2px solid ${INK}`,
+              boxShadow: `2px 2px 0 ${INK}`,
+              transform: `rotate(${tiltFor(i.itemName) * 2}deg)`,
+            }}
+          >
+            {renderItemIcon(i.emoji, i.itemName)}
+            <p
+              className="text-[11px] sm:text-xs truncate w-full text-center mt-1"
+              style={{ fontFamily: FONT_DISPLAY, fontSize: 11, textTransform: "uppercase", color: INK }}
+            >
+              {i.itemName}
+            </p>
+            {i.quantity > 1 && (
+              <span
+                className="absolute top-1 left-1 text-[10px] px-1"
+                style={{
+                  fontFamily: FONT_HEAVY,
+                  fontSize: 9,
+                  background: GOLD,
+                  color: INK,
+                  border: `1px solid ${INK}`,
+                }}
+              >
+                x{i.quantity}
+              </span>
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+
+  return (
+    <div
+      className="max-w-5xl mx-auto px-6 pt-32 pb-16 text-center relative"
+      style={{ color: INK, fontFamily: "Arial, sans-serif" }}
+    >
+      <PaperGrain />
+
+      <h1
+        className="leading-none"
+        style={{
+          fontFamily: FONT_HEAVY,
+          fontSize: "clamp(2.2rem, 6vw, 3.6rem)",
+          margin: 0,
+          transform: "rotate(-2deg)",
+          position: "relative",
+        }}
+      >
+        Trade{" "}
+        <span
+          style={{
+            display: "inline-block",
+            fontFamily: FONT_DISPLAY,
+            color: PAPER,
+            background: INK,
+            padding: "0 0.09em",
+            transform: "rotate(3deg) skew(-6deg)",
+          }}
+        >
+          Ads
+        </span>
+      </h1>
+
+      <p
+        className="mt-5 max-w-xl mx-auto"
+        style={{ fontWeight: 700, color: INK, opacity: 0.75, fontSize: 15, lineHeight: 1.55 }}
+      >
+        Browse and post trade offers from players. Find upgrades, downgrades, and fair
+        deals.
+      </p>
 
       <div className="mt-6 mb-8">
         <button
           onClick={() =>
             !user ? signInWithDiscord() : setShowCreateForm(true)
           }
-          className="px-6 py-3 bg-yellow-700 hover:bg-yellow-600 text-white rounded-lg border border-yellow-500/20"
+          onMouseOver={(e) => paperLift(e, true)}
+          onMouseOut={(e) => paperLift(e, false)}
+          style={cutoutButton({ background: GOLD, color: INK, fontSize: 13 })}
         >
           {user ? "Post Trade Ad" : "Login with Discord"}
         </button>
       </div>
 
-      <div className="bg-[#0c0c0c] p-4 rounded-xl border border-white/5 flex gap-4 mb-10">
+      <div
+        className="p-4 flex gap-4 mb-10 relative"
+        style={{
+          background: PAPER_WARM,
+          border: `3px solid ${INK}`,
+          boxShadow: `5px 5px 0 ${RED}`,
+        }}
+      >
         <div className="flex-1 relative">
-          <Search className="absolute left-3 top-2 text-zinc-400 w-4 h-4" />
+          <Search
+            size={16}
+            strokeWidth={3}
+            style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", color: INK, pointerEvents: "none" }}
+          />
           <input
-            className="w-full pl-9 py-2 bg-[#111] border border-zinc-800 rounded text-white"
+            className="w-full"
             placeholder="Search..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
+            style={{
+              boxSizing: "border-box",
+              height: 40,
+              paddingLeft: 34,
+              paddingRight: 12,
+              border: `2px solid ${INK}`,
+              background: "#fff",
+              fontFamily: FONT_HEAVY,
+              fontSize: 12,
+              color: INK,
+              outline: "none",
+            }}
+            onFocus={(e) => {
+              e.currentTarget.style.borderColor = RED;
+              e.currentTarget.style.boxShadow = `3px 3px 0 ${RED}`;
+            }}
+            onBlur={(e) => {
+              e.currentTarget.style.borderColor = INK;
+              e.currentTarget.style.boxShadow = "none";
+            }}
           />
         </div>
 
-        <div className="flex items-center px-3 bg-[#111] border border-zinc-800 rounded text-white">
-          <Eye className="w-4 h-4 mr-1" />
+        <div
+          className="flex items-center px-3 gap-1.5"
+          style={{
+            fontFamily: FONT_HEAVY,
+            fontSize: 13,
+            background: INK,
+            color: PAPER_WARM,
+            border: `2px solid ${INK}`,
+          }}
+        >
+          <Eye className="w-4 h-4" />
           {total}
         </div>
       </div>
@@ -197,99 +290,63 @@ export const TradeAdsPage: React.FC<TradeAdsPageProps> = ({ items }) => {
         const sections: React.ReactNode[] = [];
         let adKey = 0;
 
-        const renderCard = (ad: typeof filteredTradeAds[0], index: number) => {
-          const content = (
-            <CardWrapper>
-              <div className="p-4 sm:p-6 space-y-4">
+        const renderCard = (ad: typeof filteredTradeAds[0]) => {
+          const tilt = tiltFor(ad.id) * 1.4;
 
-                <div className="flex items-center gap-2">
-                  <img
-                    src={ad.authorAvatar}
-                    className="w-7 h-7 sm:w-8 sm:h-8 rounded-full"
-                    alt={ad.authorName}
-                  />
-                  <div>
-                    <p className="text-white text-sm">{ad.authorName}</p>
-                    <p className="text-zinc-500 text-xs">
-                      {getRelativeTime(ad.createdAt)}
-                    </p>
-                  </div>
-                </div>
-
+          return (
+            <div
+              className="p-4 sm:p-6 space-y-4 relative text-left"
+              style={{
+                background: "#fff",
+                border: `3px solid ${INK}`,
+                boxShadow: `5px 5px 0 ${INK}`,
+                transform: `rotate(${tilt}deg)`,
+                transition: "transform 200ms ease-out, box-shadow 200ms ease-out",
+              }}
+              onMouseOver={(e) => {
+                const el = e.currentTarget as HTMLElement;
+                el.style.transform = "rotate(0deg) translateY(-3px)";
+                el.style.boxShadow = `7px 7px 0 ${RED}`;
+              }}
+              onMouseOut={(e) => {
+                const el = e.currentTarget as HTMLElement;
+                el.style.transform = `rotate(${tilt}deg)`;
+                el.style.boxShadow = `5px 5px 0 ${INK}`;
+              }}
+            >
+              <div className="flex items-center gap-2">
+                <img
+                  src={ad.authorAvatar}
+                  className="w-8 h-8 rounded-full object-cover"
+                  style={{ border: `2px solid ${INK}` }}
+                  alt={ad.authorName}
+                />
                 <div>
-                  <div className="flex justify-between mb-2">
-                    <GradientText variant="gold">Offering</GradientText>
-                    <span className="text-xs text-zinc-500">
-                      {ad.itemsOffering.length} items
-                    </span>
-                  </div>
-
-                  <div className="flex gap-3 overflow-x-auto pb-2 scrollbar-thin snap-x snap-mandatory scroll-smooth">
-                    {ad.itemsOffering.map((i, idx) => (
-                      <div
-                        key={`${i.itemName}-${idx}`}
-                        className="relative bg-[#121212] p-2 sm:p-3 rounded-xl flex flex-col items-center min-w-[90px] snap-start"
-                      >
-                        {renderItemIcon(i.emoji, i.itemName)}
-                        <p className="text-[11px] sm:text-xs text-zinc-200 truncate w-full text-center">
-                          {i.itemName}
-                        </p>
-                        {i.quantity > 1 && (
-                          <span className="absolute top-1 left-1 text-[10px] bg-yellow-500 text-black px-1 rounded font-bold">
-                            x{i.quantity}
-                          </span>
-                        )}
-                      </div>
-                    ))}
-                  </div>
+                  <p style={{ fontFamily: FONT_DISPLAY, fontSize: 14, textTransform: "uppercase", letterSpacing: "0.02em", margin: 0 }}>
+                    {ad.authorName}
+                  </p>
+                  <p style={{ fontSize: 11, fontWeight: 700, color: INK, opacity: 0.5, margin: 0 }}>
+                    {getRelativeTime(ad.createdAt)}
+                  </p>
                 </div>
-
-                <div>
-                  <div className="flex justify-between mb-2">
-                    <GradientText variant="gold">Looking For</GradientText>
-                    <span className="text-xs text-zinc-500">
-                      {ad.itemsWanted.length} items
-                    </span>
-                  </div>
-
-                  <div className="flex gap-3 overflow-x-auto pb-2 scrollbar-thin snap-x snap-mandatory scroll-smooth">
-                    {ad.itemsWanted.map((i, idx) => (
-                      <div
-                        key={`${i.itemName}-${idx}`}
-                        className="relative bg-[#121212] p-2 sm:p-3 rounded-xl flex flex-col items-center min-w-[90px] snap-start"
-                      >
-                        {renderItemIcon(i.emoji, i.itemName)}
-                        <p className="text-[11px] sm:text-xs text-zinc-200 truncate w-full text-center">
-                          {i.itemName}
-                        </p>
-                        {i.quantity > 1 && (
-                          <span className="absolute top-1 left-1 text-[10px] bg-yellow-500 text-black px-1 rounded font-bold">
-                            x{i.quantity}
-                          </span>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
               </div>
-            </CardWrapper>
-          );
 
-          return isMobile ? (
-            <div key={ad.id}>{content}</div>
-          ) : (
-            <AnimatedItem key={ad.id} index={index}>
-              {content}
-            </AnimatedItem>
+              <ItemStrip title="Offering" items={ad.itemsOffering} />
+              <ItemStrip title="Looking For" items={ad.itemsWanted} />
+            </div>
           );
         };
 
         for (let i = 0; i < filteredTradeAds.length; i += AD_EVERY) {
           const batch = filteredTradeAds.slice(i, i + AD_EVERY);
           sections.push(
-            <div key={`batch-${i}`} className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 text-left">
-              {batch.map((ad, batchIndex) => renderCard(ad, i + batchIndex))}
+            <div key={`batch-${i}`} className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
+              {batch.map((ad) => (
+                <div key={ad.id} style={{ position: "relative" }}>
+                  <WashiTape rotate={-3} color={GOLD} left={16} />
+                  {renderCard(ad)}
+                </div>
+              ))}
             </div>
           );
           if (i + AD_EVERY < filteredTradeAds.length) {
@@ -300,23 +357,49 @@ export const TradeAdsPage: React.FC<TradeAdsPageProps> = ({ items }) => {
         return sections;
       })()}
 
-      <div className="flex justify-center gap-2 pt-10">
+      {filteredTradeAds.length === 0 && (
+        <p
+          style={{
+            padding: "40px 20px",
+            fontFamily: FONT_DISPLAY,
+            fontSize: 16,
+            textTransform: "uppercase",
+            letterSpacing: "0.04em",
+            color: INK,
+            opacity: 0.6,
+          }}
+        >
+          No trade ads found.
+        </p>
+      )}
+
+      <div className="flex justify-center items-center gap-3 pt-10">
         <button
           disabled={page === 1}
           onClick={() => setPage(page - 1)}
-          className="px-4 py-2 bg-[#111] border border-zinc-800 rounded text-white disabled:opacity-50"
+          style={cutoutButton({
+            padding: "8px 14px",
+            fontSize: 11,
+            background: page === 1 ? "#d8d2c4" : INK,
+            cursor: page === 1 ? "not-allowed" : "pointer",
+          })}
         >
           Prev
         </button>
 
-        <span className="text-zinc-400 px-4">
+        <span style={{ fontFamily: FONT_HEAVY, fontSize: 13 }}>
           {page} / {totalPages}
         </span>
 
         <button
           disabled={page === totalPages}
           onClick={() => setPage(page + 1)}
-          className="px-4 py-2 bg-[#111] border border-zinc-800 rounded text-white disabled:opacity-50"
+          style={cutoutButton({
+            padding: "8px 14px",
+            fontSize: 11,
+            background: page === totalPages ? "#d8d2c4" : INK,
+            cursor: page === totalPages ? "not-allowed" : "pointer",
+          })}
         >
           Next
         </button>

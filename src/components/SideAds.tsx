@@ -14,7 +14,9 @@ const SideAdUnit: React.FC<{ side: 'left' | 'right' }> = ({ side }) => {
     pushed.current = true;
     try {
       (window.adsbygoogle = window.adsbygoogle || []).push({});
-    } catch (_) {}
+    } catch {
+      // Ad blockers can make the push throw; ads are optional so ignore.
+    }
   }, []);
 
   return (

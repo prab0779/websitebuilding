@@ -1,8 +1,6 @@
 import React, { useState } from "react";
 import { ChevronDown } from "lucide-react";
-import AnimatedItem from "../Shared/AnimatedList";
-import TextType from "../Shared/TextType";
-import GradientText from "../Shared/GradientText";
+import { INK, PAPER, RED, FONT_DISPLAY, tiltFor } from "../Shared/cutout";
 
 interface FAQItem {
   question: string;
@@ -15,73 +13,119 @@ export const FAQSection: React.FC = () => {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
 
   return (
-    <div className="py-20">
-      <div className="text-center mb-12">
-        
-        <GradientText
-          variant="silver"
-          className="tracking-wide uppercase text-sm"
+    <div className="py-14">
+      <div className="text-center mb-10">
+        <span
+          className="inline-block"
+          style={{
+            fontFamily: FONT_DISPLAY,
+            fontSize: 12,
+            letterSpacing: "0.16em",
+            textTransform: "uppercase",
+            color: RED,
+            border: `2px dashed ${INK}`,
+            padding: "3px 12px",
+            transform: "rotate(-2deg)",
+            background: PAPER,
+          }}
         >
           FAQs
-        </GradientText>
+        </span>
 
-        <h2 className="text-3xl sm:text-4xl font-extrabold mt-3">
-          <GradientText variant="gold">
-            We’ve Got the Answers
-          </GradientText>
+        <h2
+          className="mt-4"
+          style={{
+            fontFamily: FONT_DISPLAY,
+            fontWeight: 400,
+            fontSize: "clamp(1.8rem, 4vw, 2.6rem)",
+            lineHeight: 1,
+            textTransform: "uppercase",
+            letterSpacing: "0.02em",
+            margin: 0,
+          }}
+        >
+          We’ve Got the Answers
         </h2>
 
-        <p className="mt-4 max-w-xl mx-auto text-sm">
-          <GradientText variant="silver">
-            A list of commonly asked questions from our community.
-          </GradientText>
+        <p
+          className="mt-4 max-w-xl mx-auto text-sm"
+          style={{ fontWeight: 700, color: INK, opacity: 0.7 }}
+        >
+          A list of commonly asked questions from our community.
         </p>
       </div>
 
       <div className="max-w-3xl mx-auto space-y-4">
-        {faqItems.map((item, index) => (
-          <AnimatedItem key={index} index={index} delay={index * 0.05}>
-            <div className="bg-[#0b0b0d] border border-gray-800 rounded-xl overflow-hidden shadow-[0_0_12px_rgba(255,220,150,0.05)]">
-              
+        {faqItems.map((item, index) => {
+          const tilt = tiltFor(item.question) * 1.4;
+          const open = openIndex === index;
+
+          return (
+            <div
+              key={index}
+              style={{
+                background: "#fff",
+                border: `2px solid ${INK}`,
+                boxShadow: `4px 4px 0 ${INK}`,
+                transform: `rotate(${open ? 0 : tilt}deg)`,
+                transition: "transform 200ms ease-out, box-shadow 200ms ease-out",
+              }}
+            >
               <button
-                onClick={() =>
-                  setOpenIndex(openIndex === index ? null : index)
-                }
-                className="w-full px-6 py-5 flex items-center justify-between text-left hover:bg-[rgba(255,220,150,0.05)] transition"
+                onClick={() => setOpenIndex(open ? null : index)}
+                className="w-full px-5 py-4 flex items-center justify-between text-left gap-4"
               >
-                <span className="text-base font-medium">
-                  <GradientText variant="gold">
-                    {item.question}
-                  </GradientText>
+                <span
+                  style={{
+                    fontFamily: FONT_DISPLAY,
+                    fontSize: 15,
+                    letterSpacing: "0.03em",
+                    textTransform: "uppercase",
+                    color: INK,
+                  }}
+                >
+                  {item.question}
                 </span>
 
-                <ChevronDown
-                  className={`w-5 h-5 transition-transform duration-300 ${
-                    openIndex === index
-                      ? "rotate-180 text-[var(--gold-bright)]"
-                      : "text-white/60"
-                  }`}
-                />
+                <span
+                  style={{
+                    width: 26,
+                    height: 26,
+                    display: "inline-flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    flexShrink: 0,
+                    border: `2px solid ${INK}`,
+                    background: open ? RED : GOLD,
+                    color: open ? "#fff" : INK,
+                    transform: open ? "rotate(180deg)" : "rotate(0deg)",
+                    transition: "transform 200ms ease-out, background 200ms ease-out",
+                  }}
+                >
+                  <ChevronDown size={15} strokeWidth={3} />
+                </span>
               </button>
 
-              {openIndex === index && (
-                <div className="px-6 py-4 bg-black border-t border-gray-800">
-                  <TextType
-                    key={index}
-                    text={item.answer}
-                    typingSpeed={20}
-                    deletingSpeed={0}
-                    pauseDuration={999999}
-                    loop={false}
-                    showCursor
-                    cursorCharacter="|"
-                    className="text-gray-300 text-sm leading-relaxed"
-                  />
+              {open && (
+                <div className="px-5 pb-4">
+                  <div
+                    style={{
+                      borderTop: `2px dashed ${INK}`,
+                      paddingTop: 12,
+                      fontSize: 13,
+                      fontWeight: 700,
+                      lineHeight: 1.6,
+                      color: INK,
+                      opacity: 0.78,
+                    }}
+                  >
+                    {item.answer}
+                  </div>
                 </div>
               )}
             </div>
-          </AnimatedItem>
-        ))}
+          );
+        })}
       </div>
     </div>
   );

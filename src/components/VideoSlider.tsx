@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import { INK, PAPER_WARM, RED } from "../Shared/cutout";
 
 export const VideoSlider = () => {
   const videos = [
@@ -58,7 +59,12 @@ const VideoCard = ({ id }: { id: string }) => {
   return (
     <div
       ref={ref}
-      className="min-w-[260px] md:min-w-[360px] bg-black border border-gray-700 rounded-xl shadow-lg overflow-hidden"
+      className="min-w-[260px] md:min-w-[360px] overflow-hidden"
+      style={{
+        background: PAPER_WARM,
+        border: `3px solid ${INK}`,
+        boxShadow: `5px 5px 0 ${RED}`,
+      }}
     >
       <div className="relative w-full aspect-video">
         {shouldLoad ? (

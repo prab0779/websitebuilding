@@ -38,63 +38,21 @@ const TermsOfServicePage = lazy(() =>
 const LoadingFallback = () => (
   <div className="flex items-center justify-center min-h-[400px]">
     <div
-      className="container"
-      style={
-        {
-          "--uib-size": "43px",
-          "--uib-color": "black",
-          "--uib-speed": "1.3s",
-          "--uib-dot-size": "calc(var(--uib-size) * 0.24)"
-        } as React.CSSProperties
-      }
+      style={{
+        fontFamily: "'Anton', 'Arial Narrow', sans-serif",
+        fontSize: 18,
+        letterSpacing: "0.14em",
+        textTransform: "uppercase",
+        color: "#100f12",
+        background: "#ffe030",
+        border: "3px solid #100f12",
+        boxShadow: "5px 5px 0 #100f12",
+        padding: "8px 20px",
+        transform: "rotate(-2deg) skew(-5deg)",
+      }}
     >
-      <div className="dot" />
+      Loading
     </div>
-
-    <style>{`
-      .container {
-        position: relative;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        height: var(--uib-dot-size);
-        width: var(--uib-size);
-      }
-
-      .dot,
-      .container::before,
-      .container::after {
-        content: '';
-        display: block;
-        height: var(--uib-dot-size);
-        width: var(--uib-dot-size);
-        border-radius: 50%;
-        background-color: var(--uib-color);
-        transform: scale(0);
-        transition: background-color 0.3s ease;
-      }
-
-      .container::before {
-        animation: pulse var(--uib-speed) ease-in-out calc(var(--uib-speed) * -0.375) infinite;
-      }
-
-      .dot {
-        animation: pulse var(--uib-speed) ease-in-out calc(var(--uib-speed) * -0.25) infinite both;
-      }
-
-      .container::after {
-        animation: pulse var(--uib-speed) ease-in-out calc(var(--uib-speed) * -0.125) infinite;
-      }
-
-      @keyframes pulse {
-        0%, 100% {
-          transform: scale(0);
-        }
-        50% {
-          transform: scale(1);
-        }
-      }
-    `}</style>
   </div>
 );
 
@@ -115,7 +73,7 @@ export default function App() {
       </ItemsProvider>
     </OnlinePresenceProvider>
   );
-}
+};
 
 export const AppContent: React.FC = () => {
   const { items } = useItemsContext();

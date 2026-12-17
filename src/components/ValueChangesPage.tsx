@@ -1,10 +1,18 @@
 import React, { useState, useMemo, useEffect } from "react";
-import { Search } from "lucide-react";
+import { Search, TrendingUp, TrendingDown } from "lucide-react";
 import { useValueChanges } from "../hooks/useValueChanges";
-import AnimatedItem from "../Shared/AnimatedList";
-import BorderGlow from "../Shared/BorderGlow";
-import GradientText from "../Shared/GradientText";
 import { getItemImageUrl } from "../lib/supabase";
+import {
+  INK,
+  PAPER,
+  PAPER_WARM,
+  RED,
+  GOLD,
+  FONT_DISPLAY,
+  FONT_HEAVY,
+  tiltFor,
+  PaperGrain,
+} from "../Shared/cutout";
 
 export const ValueChangesPage: React.FC = () => {
   const { valueChanges, loading, error } = useValueChanges();
@@ -39,42 +47,119 @@ export const ValueChangesPage: React.FC = () => {
   if (error) {
     return (
       <div className="max-w-6xl mx-auto mt-20 text-center">
-        <p className="text-red-400">{error}</p>
+        <p style={{ fontFamily: FONT_HEAVY, fontSize: 14, color: RED }}>{error}</p>
       </div>
     );
   }
 
   return (
-    <div className="max-w-6xl mx-auto px-4 py-14 mt-20 space-y-10">
+    <div
+      className="max-w-6xl mx-auto px-4 py-14 mt-20 space-y-10 relative"
+      style={{ color: INK, fontFamily: "Arial, sans-serif" }}
+    >
+      <PaperGrain />
+
       <div className="text-center mt-16">
-        <h1 className="text-4xl font-extrabold">
-          <GradientText variant="gold">Value Changes</GradientText>
+        <h1
+          className="leading-none"
+          style={{
+            fontFamily: FONT_HEAVY,
+            fontSize: "clamp(2.2rem, 6vw, 3.4rem)",
+            margin: 0,
+            transform: "rotate(-2deg)",
+          }}
+        >
+          Value{" "}
+          <span
+            style={{
+              display: "inline-block",
+              fontFamily: FONT_DISPLAY,
+              color: PAPER,
+              background: RED,
+              padding: "0 0.09em",
+              transform: "rotate(3deg) skew(-6deg)",
+              boxShadow: `4px 4px 0 ${INK}`,
+            }}
+          >
+            Changes
+          </span>
         </h1>
 
-        <p className="mt-3 text-sm">
-          <GradientText variant="silver">
-            Track item value updates and market trends
-          </GradientText>
+        <p
+          className="mt-4 text-sm"
+          style={{ fontWeight: 700, color: INK, opacity: 0.75 }}
+        >
+          Track item value updates and market trends
         </p>
       </div>
 
-      <div className="bg-[#0c0c0c] border border-white/5 rounded-xl p-4 flex flex-col lg:flex-row gap-4">
+      <div
+        className="p-4 flex flex-col lg:flex-row gap-4"
+        style={{
+          background: PAPER_WARM,
+          border: `3px solid ${INK}`,
+          boxShadow: `5px 5px 0 ${RED}`,
+        }}
+      >
         <div className="flex-1 relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400 w-4 h-4" />
+          <Search
+            size={16}
+            strokeWidth={3}
+            style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", color: INK, pointerEvents: "none" }}
+          />
 
           <input
             type="text"
             placeholder="Search items..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-9 pr-3 py-2 bg-[#111] border border-zinc-800 rounded-lg text-white placeholder-zinc-500 focus:outline-none"
+            style={{
+              width: "100%",
+              boxSizing: "border-box",
+              height: 42,
+              paddingLeft: 36,
+              paddingRight: 12,
+              border: `2px solid ${INK}`,
+              background: "#fff",
+              fontFamily: FONT_HEAVY,
+              fontSize: 12,
+              color: INK,
+              outline: "none",
+            }}
+            onFocus={(e) => {
+              e.currentTarget.style.borderColor = RED;
+              e.currentTarget.style.boxShadow = `3px 3px 0 ${RED}`;
+            }}
+            onBlur={(e) => {
+              e.currentTarget.style.borderColor = INK;
+              e.currentTarget.style.boxShadow = "none";
+            }}
           />
         </div>
 
         <select
           value={selectedChangeType}
           onChange={(e) => setSelectedChangeType(e.target.value)}
-          className="bg-[#111] border border-zinc-800 rounded-lg px-3 py-2 text-white"
+          style={{
+            height: 42,
+            boxSizing: "border-box",
+            padding: "0 12px",
+            fontFamily: FONT_HEAVY,
+            fontSize: 12,
+            color: INK,
+            background: PAPER_WARM,
+            border: `2px solid ${INK}`,
+            colorScheme: "light",
+            outline: "none",
+          }}
+          onFocus={(e) => {
+            e.currentTarget.style.borderColor = RED;
+            e.currentTarget.style.boxShadow = `3px 3px 0 ${RED}`;
+          }}
+          onBlur={(e) => {
+            e.currentTarget.style.borderColor = INK;
+            e.currentTarget.style.boxShadow = "none";
+          }}
         >
           <option value="">All</option>
           <option value="increase">Increase</option>
@@ -82,23 +167,132 @@ export const ValueChangesPage: React.FC = () => {
         </select>
       </div>
 
-      {filteredChanges.length === 0 ? (
-        <div className="text-center text-zinc-500 py-20">
+      {loading ? (
+        <p
+          className="text-center py-16"
+          style={{ fontFamily: FONT_DISPLAY, fontSize: 16, textTransform: "uppercase", color: INK, opacity: 0.6 }}
+        >
+          Loading...
+        </p>
+      ) : filteredChanges.length === 0 ? (
+        <p
+          className="text-center py-16"
+          style={{ fontFamily: FONT_DISPLAY, fontSize: 16, textTransform: "uppercase", color: INK, opacity: 0.6 }}
+        >
           No changes found
-        </div>
+        </p>
       ) : (
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-          {filteredChanges.map((change, index) => {
-            const shouldAnimate = index < 12;
+          {filteredChanges.map((change) => {
+            const up = change.changeType === "increase";
+            const tilt = tiltFor(String(change.id)) * 1.5;
 
             return (
-              <AnimatedItem
+              <div
                 key={change.id}
-                index={index}
-                delay={shouldAnimate ? (index % 4) * 0.08 : 0}
+                className="p-4"
+                style={{
+                  background: "#fff",
+                  border: `2px solid ${INK}`,
+                  boxShadow: `4px 4px 0 ${INK}`,
+                  transform: `rotate(${tilt}deg)`,
+                  transition: "transform 200ms ease-out, box-shadow 200ms ease-out",
+                }}
+                onMouseOver={(e) => {
+                  const el = e.currentTarget as HTMLElement;
+                  el.style.transform = "rotate(0deg) translateY(-3px)";
+                  el.style.boxShadow = `6px 6px 0 ${up ? GOLD : RED}`;
+                }}
+                onMouseOut={(e) => {
+                  const el = e.currentTarget as HTMLElement;
+                  el.style.transform = `rotate(${tilt}deg)`;
+                  el.style.boxShadow = `4px 4px 0 ${INK}`;
+                }}
               >
-                <ValueChangeCard change={change} />
-              </AnimatedItem>
+                <div className="flex items-center gap-2 mb-3">
+                  <span
+                    style={{
+                      width: 36,
+                      height: 36,
+                      display: "inline-flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      flexShrink: 0,
+                      background: PAPER,
+                      border: `2px solid ${INK}`,
+                      transform: "rotate(-2deg)",
+                    }}
+                  >
+                    {(() => {
+                      if (!change.emoji || typeof change.emoji !== "string") {
+                        return <span className="text-lg">👹</span>;
+                      }
+                      if (
+                        change.emoji.startsWith("/") ||
+                        change.emoji.startsWith("./") ||
+                        change.emoji.startsWith("http")
+                      ) {
+                        return (
+                          <img
+                            src={getItemImageUrl(change.emoji)}
+                            alt={change.itemName}
+                            width={28}
+                            height={28}
+                            loading="lazy"
+                            className="w-7 h-7 object-contain"
+                            style={{ imageRendering: "pixelated" }}
+                            onError={(e) => {
+                              (e.target as HTMLImageElement).style.display = "none";
+                            }}
+                          />
+                        );
+                      }
+                      return <span className="text-lg">{change.emoji}</span>;
+                    })()}
+                  </span>
+
+                  <span
+                    className="truncate"
+                    style={{
+                      fontFamily: FONT_DISPLAY,
+                      fontSize: 13,
+                      textTransform: "uppercase",
+                      letterSpacing: "0.02em",
+                    }}
+                  >
+                    {change.itemName}
+                  </span>
+                </div>
+
+                <div
+                  className="p-2 flex items-center justify-center"
+                  style={{ background: PAPER, border: `2px dashed ${INK}` }}
+                >
+                  <span style={{ fontFamily: FONT_HEAVY, fontSize: 12, color: INK, opacity: 0.65 }}>
+                    {change.oldValue}
+                  </span>
+
+                  <span className="mx-2" style={{ color: INK, opacity: 0.5 }}>→</span>
+
+                  <span
+                    className="inline-flex items-center gap-1 px-1.5"
+                    style={{
+                      fontFamily: FONT_HEAVY,
+                      fontSize: 12,
+                      color: up ? "#1e7a3c" : RED,
+                      background: up ? "#e5f7ea" : "#fdeceb",
+                      border: `1px solid ${INK}`,
+                    }}
+                  >
+                    {up ? (
+                      <TrendingUp size={12} strokeWidth={3} />
+                    ) : (
+                      <TrendingDown size={12} strokeWidth={3} />
+                    )}
+                    {change.newValue}
+                  </span>
+                </div>
+              </div>
             );
           })}
         </div>
@@ -106,80 +300,3 @@ export const ValueChangesPage: React.FC = () => {
     </div>
   );
 };
-
-const ValueChangeCard = React.memo(
-  ({ change }: { change: any }) => {
-    const renderItemIcon = () => {
-      if (!change.emoji || typeof change.emoji !== "string") {
-        return <span className="text-2xl">👹</span>;
-      }
-
-      if (
-        change.emoji.startsWith("/") ||
-        change.emoji.startsWith("./") ||
-        change.emoji.startsWith("http")
-      ) {
-        return (
-          <div className="w-8 h-8 flex items-center justify-center">
-            <img
-              src={getItemImageUrl(change.emoji)}
-              alt={change.itemName}
-              width={32}
-              height={32}
-              loading="lazy"
-              className="w-8 h-8 object-contain"
-              style={{ imageRendering: "pixelated" }}
-              onError={(e) => {
-                (e.target as HTMLImageElement).style.display = "none";
-              }}
-            />
-          </div>
-        );
-      }
-
-      return <span className="text-2xl">{change.emoji}</span>;
-    };
-
-    return (
-      <BorderGlow
-        edgeSensitivity={30}
-        glowColor="40 80 80"
-        backgroundColor="#0c0c0c"
-        borderRadius={16}
-        glowRadius={30}
-        glowIntensity={1}
-        coneSpread={25}
-        animated={false}
-        colors={["#FFD700", "#FFC94D", "#FFB347"]}
-      >
-        <div className="rounded-xl p-4">
-          <div className="flex items-center gap-2 mb-3">
-            {renderItemIcon()}
-
-            <span className="text-sm font-semibold truncate">
-              <GradientText variant="gold">
-                {change.itemName}
-              </GradientText>
-            </span>
-          </div>
-
-          <div className="bg-[#111] rounded-lg p-2 text-center text-sm flex items-center justify-center">
-            <GradientText variant="silver">
-              {change.oldValue}
-            </GradientText>
-
-            <span className="mx-2 text-zinc-500">→</span>
-
-            <GradientText variant="gold">
-              {change.newValue}
-            </GradientText>
-          </div>
-        </div>
-      </BorderGlow>
-    );
-  },
-  (prev, next) =>
-    prev.change.id === next.change.id &&
-    prev.change.oldValue === next.change.oldValue &&
-    prev.change.newValue === next.change.newValue
-);

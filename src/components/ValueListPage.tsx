@@ -16,17 +16,21 @@ import {
 import { Item } from "../types/Item";
 import { DisplayAd } from "./DisplayAd";
 import { getItemImageUrl } from "../lib/supabase";
-
-// Cutout paper-collage direction (Dead Air FM cues) adapted to AoT:R
-const INK = "#100f12";
-const PAPER = "#faf6eb";
-const PAPER_WARM = "#fffaf0";
-const RED = "#ed0623";
-const GOLD = "#ffe030";
-const FOCUS_BLUE = "#1266de";
-
-const FONT_DISPLAY = "'Anton', 'Arial Narrow', sans-serif";
-const FONT_HEAVY = "'Archivo Black', Arial, sans-serif";
+import {
+  INK,
+  PAPER,
+  PAPER_WARM,
+  RED,
+  GOLD,
+  FOCUS_BLUE,
+  FONT_DISPLAY,
+  FONT_HEAVY,
+  tiltFor,
+  halftone,
+  cutoutButton as celButton,
+  paperLift,
+  WashiTape,
+} from "../Shared/cutout";
 
 const SCROLL_RATE = 300;
 const PAGE_SIZE = 8;
@@ -68,21 +72,7 @@ const getRarity = (item: Item): string => {
 };
 
 // Stable tiny rotation per item so rows look hand-pasted but deterministic
-const tiltFor = (id: string): number => {
-  let h = 0;
-  for (let n = 0; n < id.length; n++) h = (h * 31 + id.charCodeAt(n)) | 0;
-  return ((Math.abs(h) % 30) / 10 - 1.5) * 0.6;
-};
-
-// Torn-paper edge (StyleKit collage-art clip-path)
-const TORN =
-  "polygon(0% 3%, 5% 0%, 12% 4%, 20% 1%, 28% 3%, 35% 0%, 42% 2%, 50% 0%, 58% 3%, 65% 1%, 72% 4%, 80% 0%, 88% 2%, 95% 0%, 100% 3%, 100% 97%, 95% 100%, 88% 98%, 80% 100%, 72% 97%, 65% 100%, 58% 98%, 50% 100%, 42% 97%, 35% 100%, 28% 98%, 20% 100%, 12% 97%, 5% 100%, 0% 98%)";
-
-// Halftone dot texture, like Cutout's mast backdrop
-const halftone: React.CSSProperties = {
-  backgroundImage: "radial-gradient(currentColor .9px, transparent 1px)",
-  backgroundSize: "5px 5px",
-};
+// (tiltFor imported from Shared/cutout)
 
 const TrendCell: React.FC<{ trend: Item["rateOfChange"] }> = ({ trend }) => {
   const isRising = trend === "Rising";
@@ -164,27 +154,6 @@ const RarityBadge: React.FC<{ rarity: string; tilt?: number }> = ({ rarity, tilt
     </span>
   );
 };
-
-const WashiTape: React.FC<{ rotate?: number; color?: string }> = ({
-  rotate = 3,
-  color = GOLD,
-}) => (
-  <span
-    aria-hidden="true"
-    style={{
-      position: "absolute",
-      top: -10,
-      left: 28,
-      width: 78,
-      height: 20,
-      transform: `rotate(${rotate}deg)`,
-      background: `repeating-linear-gradient(90deg, ${color} 0px, ${color} 3px, rgba(255,255,255,0.35) 3px, rgba(255,255,255,0.35) 6px)`,
-      opacity: 0.85,
-      boxShadow: `1px 1px 0 rgba(16,15,18,0.25)`,
-      zIndex: 2,
-    }}
-  />
-);
 
 interface ValueListPageProps {
   items: Item[];
@@ -332,47 +301,7 @@ export const ValueListPage: React.FC<ValueListPageProps> = ({ items }) => {
   const rangeStart = filtered.length === 0 ? 0 : (safePage - 1) * PAGE_SIZE + 1;
   const rangeEnd = Math.min(safePage * PAGE_SIZE, filtered.length);
 
-  const pageNumbers = useMemo(() => {
-    const pages: number[] = [];
-    const start = Math.max(1, safePage - 2);
-    const end = Math.min(totalPages, start + 4);
-    for (let i = Math.max(1, end - 4); i <= end; i++) pages.push(i);
-    return pages;
-  }, [safePage, totalPages]);
-
   const cols = "minmax(230px,1fr) 130px 118px 126px 128px 90px 92px";
-
-  const celButton = (
-    overrides: React.CSSProperties = {}
-  ): React.CSSProperties => ({
-    fontFamily: FONT_HEAVY,
-    fontSize: 12,
-    color: PAPER_WARM,
-    cursor: "pointer",
-    padding: "10px 16px",
-    border: `2px solid ${INK}`,
-    borderRadius: 3,
-    background: INK,
-    boxShadow: `3px 3px 0 rgba(16,15,18,0.9)`,
-    display: "inline-flex",
-    gap: 7,
-    justifyContent: "center",
-    alignItems: "center",
-    transform: "skew(-5deg)",
-    transition: "transform 200ms ease-out, box-shadow 200ms ease-out, background 200ms ease-out",
-    ...overrides,
-  });
-
-  const paperLift = (e: React.MouseEvent<HTMLElement>, active: boolean) => {
-    const el = e.currentTarget as HTMLElement;
-    if (active) {
-      el.style.transform = "translateY(-4px) rotate(-1deg) skew(-5deg)";
-      el.style.boxShadow = `6px 6px 0 ${RED}`;
-    } else {
-      el.style.transform = "skew(-5deg)";
-      el.style.boxShadow = `3px 3px 0 rgba(16,15,18,0.9)`;
-    }
-  };
 
   return (
     <div

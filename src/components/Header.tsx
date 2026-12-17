@@ -1,8 +1,18 @@
 import React, { useState, useEffect, useRef } from "react";
 import { Menu, X, LogOut, ChevronDown } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
-import GradientText from "../Shared/GradientText";
 import { useAuth } from "../contexts/AuthContext";
+import {
+  INK,
+  PAPER,
+  PAPER_WARM,
+  RED,
+  GOLD,
+  FONT_DISPLAY,
+  FONT_HEAVY,
+  cutoutButton,
+  paperLift,
+} from "../Shared/cutout";
 
 const DiscordIcon = ({ size = 18 }: { size?: number }) => (
   <svg
@@ -59,6 +69,26 @@ export const Header: React.FC = () => {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
+  const navTag = (label: string, active: boolean, tilt: number) => (
+    <span
+      style={{
+        display: "inline-block",
+        fontFamily: FONT_DISPLAY,
+        fontSize: 13,
+        letterSpacing: "0.06em",
+        textTransform: "uppercase",
+        padding: "3px 10px",
+        border: `2px solid ${INK}`,
+        background: active ? GOLD : "transparent",
+        color: INK,
+        transform: `rotate(${tilt}deg)`,
+        boxShadow: active ? `2px 2px 0 ${RED}` : "none",
+      }}
+    >
+      {label}
+    </span>
+  );
+
   return (
     <header
       className={`fixed top-4 left-0 w-full z-50 flex justify-center px-4 transition-transform duration-300 ${
@@ -68,42 +98,27 @@ export const Header: React.FC = () => {
       <div
         className={`
           w-full max-w-5xl
-          rounded-xl
-          bg-white/10 backdrop-blur-xl
-          border border-[#D4AF37]/50
-          shadow-[0_8px_30px_rgba(0,0,0,0.6)]
-          transition-all duration-300
           ${open ? "pb-4" : ""}
         `}
+        style={{
+          background: PAPER,
+          border: `3px solid ${INK}`,
+          boxShadow: `6px 6px 0 ${INK}`,
+          transform: "rotate(-0.4deg)",
+        }}
       >
-        <div className="flex items-center justify-between px-5 py-5">
+        <div className="flex items-center justify-between px-5 py-3.5">
           <Link to="/" className="flex items-center">
-            <img src="/TradingCorpsLogo.png" className="h-8" />
+            <img src="/TradingCorpsLogo.png" className="h-8" alt="AOT:R Value Hub" />
           </Link>
 
-          <nav className="hidden md:flex items-center gap-7">
-            {links.map((l) => {
+          <nav className="hidden md:flex items-center gap-4">
+            {links.map((l, i) => {
               const active = isActive(l.path);
+              const tilt = i % 2 ? 1.5 : -1.5;
               return (
-                <Link
-                  key={l.path}
-                  to={l.path}
-                  className="relative group text-[15px] font-medium"
-                >
-                  {active ? (
-                    <GradientText variant="gold" className="text-[15px] font-medium">
-                      {l.name}
-                    </GradientText>
-                  ) : (
-                    <GradientText variant="silver" className="text-[15px] font-medium">
-                      {l.name}
-                    </GradientText>
-                  )}
-                  <span
-                    className={`absolute left-1/2 -translate-x-1/2 -bottom-1.5 h-[2px] bg-[#D4AF37] transition-all ${
-                      active ? "w-6" : "w-0 group-hover:w-6"
-                    }`}
-                  />
+                <Link key={l.path} to={l.path} className="relative group">
+                  {navTag(l.name, active, active ? tilt : 0)}
                 </Link>
               );
             })}
@@ -115,7 +130,13 @@ export const Header: React.FC = () => {
               href="https://discord.gg/tradingcorps"
               target="_blank"
               rel="noreferrer"
-              className="hidden md:flex items-center justify-center h-9 w-9 rounded-lg border border-[#D4AF37]/50 text-[#5865F2] hover:bg-white/10 transition-colors"
+              className="hidden md:flex items-center justify-center h-9 w-9"
+              style={{
+                border: `2px solid ${INK}`,
+                color: INK,
+                background: PAPER_WARM,
+                boxShadow: `2px 2px 0 ${INK}`,
+              }}
               title="Join our Discord"
             >
               <DiscordIcon size={18} />
@@ -126,7 +147,12 @@ export const Header: React.FC = () => {
               <div className="hidden md:block relative" ref={dropdownRef}>
                 <button
                   onClick={() => setDropdownOpen((v) => !v)}
-                  className="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-[#D4AF37]/50 hover:bg-white/10 transition-colors"
+                  className="flex items-center gap-2 px-3 py-1.5"
+                  style={{
+                    border: `2px solid ${INK}`,
+                    background: PAPER_WARM,
+                    boxShadow: `2px 2px 0 ${INK}`,
+                  }}
                 >
                   {discord?.avatar ? (
                     <img
@@ -135,30 +161,58 @@ export const Header: React.FC = () => {
                       className="w-6 h-6 rounded-full object-cover"
                     />
                   ) : (
-                    <div className="w-6 h-6 rounded-full bg-[#5865F2] flex items-center justify-center">
+                    <div className="w-6 h-6 rounded-full bg-[#5865F2] flex items-center justify-center text-white">
                       <DiscordIcon size={12} />
                     </div>
                   )}
-                  <span className="text-sm text-white max-w-[100px] truncate">
+                  <span
+                    className="text-sm max-w-[100px] truncate"
+                    style={{ color: INK, fontFamily: FONT_HEAVY, fontSize: 11 }}
+                  >
                     {discord?.username ?? "User"}
                   </span>
                   <ChevronDown
                     size={14}
-                    className={`text-white/60 transition-transform ${dropdownOpen ? "rotate-180" : ""}`}
+                    className={`transition-transform ${dropdownOpen ? "rotate-180" : ""}`}
+                    style={{ color: INK }}
                   />
                 </button>
 
                 {dropdownOpen && (
-                  <div className="absolute right-0 mt-2 w-44 rounded-xl border border-white/10 bg-[#0f0f0f]/95 backdrop-blur-xl shadow-xl overflow-hidden">
-                    <div className="px-3 py-2.5 border-b border-white/10">
-                      <p className="text-xs text-white/40 uppercase tracking-wider mb-0.5">Signed in as</p>
-                      <p className="text-sm text-white font-medium truncate">{discord?.username ?? "User"}</p>
+                  <div
+                    className="absolute right-0 mt-2 w-44 overflow-hidden"
+                    style={{
+                      background: PAPER_WARM,
+                      border: `2px solid ${INK}`,
+                      boxShadow: `5px 5px 0 ${INK}`,
+                    }}
+                  >
+                    <div className="px-3 py-2.5" style={{ borderBottom: `2px solid ${INK}` }}>
+                      <p
+                        style={{
+                          fontFamily: FONT_DISPLAY,
+                          fontSize: 10,
+                          letterSpacing: "0.12em",
+                          textTransform: "uppercase",
+                          color: RED,
+                          marginBottom: 2,
+                        }}
+                      >
+                        Signed in as
+                      </p>
+                      <p
+                        className="truncate"
+                        style={{ fontFamily: FONT_HEAVY, fontSize: 12, color: INK }}
+                      >
+                        {discord?.username ?? "User"}
+                      </p>
                     </div>
                     <button
                       onClick={() => { signOut(); setDropdownOpen(false); }}
-                      className="w-full flex items-center gap-2.5 px-3 py-2.5 text-sm text-red-400 hover:bg-red-500/10 transition-colors"
+                      className="w-full flex items-center gap-2.5 px-3 py-2.5 hover:bg-[#ffe03033]"
+                      style={{ fontFamily: FONT_HEAVY, fontSize: 12, color: RED }}
                     >
-                      <LogOut size={14} />
+                      <LogOut size={14} strokeWidth={3} />
                       Sign out
                     </button>
                   </div>
@@ -167,16 +221,30 @@ export const Header: React.FC = () => {
             ) : (
               <button
                 onClick={signInWithDiscord}
-                className="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-lg border border-[#D4AF37]/50 text-white text-sm hover:bg-white/10 transition-colors"
+                onMouseOver={(e) => paperLift(e, true)}
+                onMouseOut={(e) => paperLift(e, false)}
+                className="hidden md:flex items-center gap-2 px-3 py-1.5"
+                style={cutoutButton({
+                  fontSize: 11,
+                  padding: "6px 12px",
+                  background: GOLD,
+                  color: INK,
+                })}
               >
                 <DiscordIcon size={15} />
-                <GradientText variant="silver">Login</GradientText>
+                Login
               </button>
             )}
 
             <button
               onClick={() => setOpen((v) => !v)}
-              className="md:hidden h-9 w-9 flex items-center justify-center rounded-lg border border-[#D4AF37]/50 text-white"
+              className="md:hidden h-9 w-9 flex items-center justify-center"
+              style={{
+                border: `2px solid ${INK}`,
+                background: PAPER_WARM,
+                boxShadow: `2px 2px 0 ${INK}`,
+                color: INK,
+              }}
             >
               {open ? <X size={18} /> : <Menu size={18} />}
             </button>
@@ -190,42 +258,40 @@ export const Header: React.FC = () => {
             ${open ? "max-h-[600px] opacity-100 mt-2" : "max-h-0 opacity-0"}
           `}
         >
-          <div className="flex flex-col gap-5 pt-2">
+          <div className="flex flex-col gap-4 pt-2 pb-2">
             {links.map((l) => {
               const active = isActive(l.path);
               return (
-                <Link
-                  key={l.path}
-                  to={l.path}
-                  className="relative group text-[16px] font-medium"
-                >
-                  {active ? (
-                    <GradientText variant="gold">{l.name}</GradientText>
-                  ) : (
-                    <GradientText variant="silver">{l.name}</GradientText>
-                  )}
-                  <span
-                    className={`absolute left-0 -bottom-1 h-[2px] bg-[#D4AF37] transition-all ${
-                      active ? "w-20" : "w-0"
-                    }`}
-                  />
+                <Link key={l.path} to={l.path}>
+                  {navTag(l.name, active, active ? -1.5 : 0)}
                 </Link>
               );
             })}
 
-            <div className="mt-4 flex flex-col gap-3">
+            <div className="mt-3 flex flex-col gap-3">
               <a
                 href="https://discord.gg/tradingcorps"
                 target="_blank"
                 rel="noreferrer"
-                className="flex items-center justify-center gap-2 px-4 py-3 border border-[#5865F2]/40 text-[#5865F2] rounded-lg font-medium hover:bg-[#5865F2]/10 transition-colors"
+                className="flex items-center justify-center gap-2 px-4 py-3"
+                style={{
+                  fontFamily: FONT_HEAVY,
+                  fontSize: 12,
+                  border: `2px solid ${INK}`,
+                  color: INK,
+                  background: PAPER_WARM,
+                  boxShadow: `3px 3px 0 ${INK}`,
+                }}
               >
                 <DiscordIcon size={18} />
                 Join Discord
               </a>
 
               {user ? (
-                <div className="flex flex-col gap-2 border border-white/10 rounded-lg p-3">
+                <div
+                  className="flex flex-col gap-2 p-3"
+                  style={{ border: `2px dashed ${INK}`, background: PAPER }}
+                >
                   <div className="flex items-center gap-2">
                     {discord?.avatar ? (
                       <img
@@ -234,29 +300,51 @@ export const Header: React.FC = () => {
                         className="w-8 h-8 rounded-full object-cover"
                       />
                     ) : (
-                      <div className="w-8 h-8 rounded-full bg-[#5865F2] flex items-center justify-center">
+                      <div className="w-8 h-8 rounded-full bg-[#5865F2] flex items-center justify-center text-white">
                         <DiscordIcon size={14} />
                       </div>
                     )}
                     <div>
-                      <p className="text-xs text-white/40">Signed in as</p>
-                      <p className="text-sm text-white font-medium truncate max-w-[180px]">
+                      <p
+                        style={{
+                          fontFamily: FONT_DISPLAY,
+                          fontSize: 10,
+                          letterSpacing: "0.12em",
+                          textTransform: "uppercase",
+                          color: RED,
+                        }}
+                      >
+                        Signed in as
+                      </p>
+                      <p
+                        className="truncate max-w-[180px]"
+                        style={{ fontFamily: FONT_HEAVY, fontSize: 12, color: INK }}
+                      >
                         {discord?.username ?? "User"}
                       </p>
                     </div>
                   </div>
                   <button
                     onClick={() => { signOut(); setOpen(false); }}
-                    className="flex items-center justify-center gap-2 px-4 py-2.5 bg-red-500/10 border border-red-500/20 text-red-400 rounded-lg text-sm font-medium"
+                    className="flex items-center justify-center gap-2 px-4 py-2.5"
+                    style={{
+                      fontFamily: FONT_HEAVY,
+                      fontSize: 12,
+                      border: `2px solid ${INK}`,
+                      background: RED,
+                      color: "#fff",
+                      boxShadow: `3px 3px 0 ${INK}`,
+                    }}
                   >
-                    <LogOut size={14} />
+                    <LogOut size={14} strokeWidth={3} />
                     Sign out
                   </button>
                 </div>
               ) : (
                 <button
                   onClick={() => { signInWithDiscord(); setOpen(false); }}
-                  className="flex items-center justify-center gap-2 px-4 py-3 bg-[#D4AF37] text-black rounded-lg font-medium"
+                  className="flex items-center justify-center gap-2 px-4 py-3"
+                  style={cutoutButton({ background: GOLD, color: INK })}
                 >
                   <DiscordIcon size={18} />
                   Login with Discord
