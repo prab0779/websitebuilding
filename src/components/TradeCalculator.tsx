@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from "react";
 import { Plus, X, Search } from "lucide-react";
+import { GameIcon } from "./GameIcon";
 import { Item, TradeItem, TradeCalculation } from "../types/Item";
 import { getItemImageUrl } from "../lib/supabase";
 import {
@@ -474,9 +475,9 @@ export const TradeCalculator: React.FC<TradeCalculatorProps> = ({ items }) => {
           style={{ border: `2px dashed ${INK}`, background: PAPER }}
         >
           {[
-            { label: "Viz Value:", val: value.toLocaleString(), strong: true },
-            { label: "Gem Tax:", val: gemTax.toLocaleString() },
-            { label: "Gold Tax:", val: goldTax.toLocaleString() },
+            { label: "Viz Value:", val: value.toLocaleString(), strong: true, icon: "viz" as const },
+            { label: "Gem Tax:", val: gemTax.toLocaleString(), icon: "gem" as const },
+            { label: "Gold Tax:", val: goldTax.toLocaleString(), icon: "gold" as const },
           ].map((row, i) => (
             <div
               key={row.label}
@@ -488,7 +489,17 @@ export const TradeCalculator: React.FC<TradeCalculatorProps> = ({ items }) => {
                 marginTop: i ? 8 : 0,
               }}
             >
-              <span style={{ opacity: row.strong ? 1 : 0.65 }}>{row.label}</span>
+              <span
+                style={{
+                  opacity: row.strong ? 1 : 0.65,
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: 5,
+                }}
+              >
+                <GameIcon name={row.icon} size={14} />
+                {row.label}
+              </span>
               <span style={{ fontFamily: FONT_HEAVY }}>{row.val}</span>
             </div>
           ))}
@@ -581,6 +592,7 @@ export const TradeCalculator: React.FC<TradeCalculatorProps> = ({ items }) => {
                   textTransform: "uppercase",
                 }}
               >
+                <GameIcon name="viz" size={14} />
                 Viz Difference:
               </span>
               <span
