@@ -356,8 +356,11 @@
   <body style="background:#000;margin:0">
     <div id="root"></div>
     <script>
-      // Clickjacking protection (GitHub Pages cannot set X-Frame-Options headers)
-      if (window.top !== window.self) { window.top.location = window.self.location; }
+      // Clickjacking protection (GitHub Pages cannot set X-Frame-Options headers).
+      // Wrapped so a blocked frame-bust inside sandboxed previews never crashes the app.
+      try {
+        if (window.top !== window.self) { window.top.location = window.self.location; }
+      } catch (e) { /* framed environments may block navigation; ignore */ }
 
       // GitHub Pages SPA redirect handler
       (function() {
