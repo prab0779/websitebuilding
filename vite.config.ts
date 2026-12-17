@@ -46,12 +46,10 @@ export default defineConfig({
   },
   build: {
     target: 'esnext',
-    minify: 'terser',
+    minify: 'esbuild',
     copyPublicDir: true,
-    terserOptions: {
-      compress: {
-        drop_console: true,
-      },
+    esbuild: {
+      drop: ['console'],
     },
     rollupOptions: {
       output: {
