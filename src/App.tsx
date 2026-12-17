@@ -9,6 +9,7 @@ import { SideAds } from "./components/SideAds";
 import { ItemsProvider, useItemsContext } from "./contexts/ItemsContext";
 import { OnlinePresenceProvider } from "./components/OnlinePresenceProvider";
 import GoogleAnalytics from "./components/GoogleAnalytics";
+import { INK, PAPER } from "./Shared/cutout";
 
 /* Lazy-loaded pages */
 const TradeCalculator = lazy(() =>
@@ -85,7 +86,10 @@ export const AppContent: React.FC = () => {
   const showSideAds = ['/', '/value-list', '/calculator', '/value-changes', '/trade-ads'].includes(location.pathname);
 
   return (
-    <div className="min-h-screen flex flex-col relative aotr-background">
+    <div
+      className="min-h-screen flex flex-col relative"
+      style={{ background: isAdminPage ? undefined : PAPER, color: INK }}
+    >
       <div className="relative z-10 flex flex-col min-h-screen">
 
         {!isAdminPage && <Header />}
