@@ -238,7 +238,6 @@ export const ValueListPage: React.FC<ValueListPageProps> = ({ items }) => {
   };
 
   const currencyUnit = currency === "scroll" ? "scrolls" : "vizards";
-  const taxUnit = currency === "scroll" ? "scrolls" : "gems";
 
   const getTax = (item: Item) =>
     item.gemTax
@@ -676,7 +675,7 @@ export const ValueListPage: React.FC<ValueListPageProps> = ({ items }) => {
         >
           <WashiTape rotate={5} color={GOLD} />
 
-          <div className="hidden md:block">
+          <div className="hidden lg:block">
             <div
               style={{
                 display: "grid",
@@ -833,10 +832,7 @@ export const ValueListPage: React.FC<ValueListPageProps> = ({ items }) => {
                       {tax.value > 0 ? (
                         <>
                           <GameIcon name={tax.label === "Gem Tax" ? "gem" : "gold"} size={15} />
-                          {(currency === "scroll"
-                            ? tax.value * SCROLL_RATE
-                            : tax.value
-                          ).toLocaleString()}
+                          {tax.value.toLocaleString()}
                         </>
                       ) : (
                         <span style={{ opacity: 0.4 }}>None</span>
@@ -942,7 +938,7 @@ export const ValueListPage: React.FC<ValueListPageProps> = ({ items }) => {
 
           {/* Mobile cards */}
           <div
-            className="flex flex-col gap-[14px] md:hidden"
+            className="flex flex-col gap-[14px] lg:hidden"
           >
             {pageItems.map((item) => {
               const rarity = getRarity(item);
@@ -1044,10 +1040,7 @@ export const ValueListPage: React.FC<ValueListPageProps> = ({ items }) => {
                       {tax.value > 0 ? (
                         <>
                           <GameIcon name={tax.label === "Gem Tax" ? "gem" : "gold"} size={14} />
-                          {(currency === "scroll"
-                            ? tax.value * SCROLL_RATE
-                            : tax.value
-                          ).toLocaleString()}
+                          {tax.value.toLocaleString()}
                         </>
                       ) : (
                         <span style={{ opacity: 0.4 }}>No tax</span>
@@ -1336,10 +1329,9 @@ export const ValueListPage: React.FC<ValueListPageProps> = ({ items }) => {
                       name: getTax(detailsItem).label,
                       value:
                         getTax(detailsItem).value > 0
-                          ? `${(currency === "scroll"
-                              ? getTax(detailsItem).value * SCROLL_RATE
-                              : getTax(detailsItem).value
-                            ).toLocaleString()} ${taxUnit}`
+                          ? `${getTax(detailsItem).value.toLocaleString()} ${
+                              getTax(detailsItem).label === "Gem Tax" ? "gems" : "gold"
+                            }`
                           : "None",
                       icon: (
                         <GameIcon
