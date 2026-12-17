@@ -20,36 +20,55 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
-    
+
     steps:
     - name: Checkout
-      uses: actions/checkout@v5   # ✅ updated
+      uses: actions/checkout@v5
 
     - name: Setup Node.js
-      uses: actions/setup-node@v5   # ✅ updated
+      uses: actions/setup-node@v5
       with:
-        node-version: '22'          # ✅ upgrade from 18 → 22 (safe LTS)
+        node-version: '22'
         cache: 'npm'
 
     - name: Install dependencies
       run: npm ci
 
-    - name: Create .env file
+    - name: Verify Supabase secrets are configured
+      env:
+        VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+        VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
       run: |
-        echo "VITE_SUPABASE_URL=${{ secrets.VITE_SUPABASE_URL }}" >> .env
-        echo "VITE_SUPABASE_ANON_KEY=${{ secrets.VITE_SUPABASE_ANON_KEY }}" >> .env
+        if [ -z "$VITE_SUPABASE_URL" ] || [ -z "$VITE_SUPABASE_ANON_KEY" ]; then
+          echo "::error::VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY secrets must be set in repository settings."
+          exit 1
+        fi
+        echo "Supabase secrets present."
 
     - name: Build
+      env:
+        VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+        VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+        # The site is served from the /websitebuilding/ subdirectory on GitHub Pages.
+        BASE_PATH: /websitebuilding/
       run: npm run build
 
+    - name: Sanity check dist output
+      run: |
+        test -f dist/index.html || { echo "::error::dist/index.html missing"; exit 1; }
+        test -f dist/404.html || { echo "::error::dist/404.html missing"; exit 1; }
+        grep -q "/websitebuilding/assets/" dist/index.html || {
+          echo "::error::Built index.html does not reference /websitebuilding/ asset paths"; exit 1; }
+        echo "dist output looks correct."
+
     - name: Setup Pages
-      uses: actions/configure-pages@v5   # ✅ updated
+      uses: actions/configure-pages@v5
 
     - name: Upload artifact
-      uses: actions/upload-pages-artifact@v4   # ✅ updated
+      uses: actions/upload-pages-artifact@v4
       with:
         path: './dist'
 
     - name: Deploy to GitHub Pages
       id: deployment
-      uses: actions/deploy-pages@v5   # ✅ updated
+      uses: actions/deploy-pages@v5

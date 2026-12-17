@@ -18,6 +18,8 @@ export const supabase = createClient<Database>(supabaseUrl, supabaseAnonKey, {
 export function getItemImageUrl(emoji: string): string {
   if (!emoji) return '';
   if (emoji.startsWith('http')) return emoji;
+  // Bundle-time base path (e.g. /websitebuilding/ on GitHub Pages) must prefix
+  // root-absolute asset names or the images 404 under the subdirectory.
   const filename = emoji.replace(/^\.?\//, '');
-  return `/${filename}`;
+  return `${import.meta.env.BASE_URL}${filename}`.replace(/\/\//g, '/');
 }

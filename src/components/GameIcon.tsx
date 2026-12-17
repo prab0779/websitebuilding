@@ -1,14 +1,15 @@
 import React from "react";
 import { Coins } from "lucide-react";
 
-// Actual game assets from /public. Gold has no asset yet, so it falls back to
-// the coin glyph.
+// Actual game assets from /public.
+const asset = (file: string) => `${import.meta.env.BASE_URL}${file}`.replace(/\/\//g, "/");
+
 const ASSETS: Record<string, string | null> = {
-  viz: "/Mask.png",
-  scroll: "/Scroll.png",
-  prestige: "/Prestige.png",
-  gem: "/Gem.png",
-  gold: null,
+  viz: asset("Mask.png"),
+  scroll: asset("Scroll.png"),
+  prestige: asset("Prestige.png"),
+  gem: asset("Gem.png"),
+  gold: asset("Gold.png"),
 };
 
 export type GameIconName = keyof typeof ASSETS;

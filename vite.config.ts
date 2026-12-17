@@ -24,7 +24,8 @@ function publicImagesPlugin() {
 }
 
 export default defineConfig({
-  base: '/',
+  // GitHub Pages serves the site from /websitebuilding/; override locally with BASE_PATH=/ if needed.
+  base: process.env.BASE_PATH || '/',
   plugins: [
     react(),
     publicImagesPlugin(),
@@ -33,6 +34,8 @@ export default defineConfig({
       writeBundle() {
         const dist = resolve(__dirname, 'dist');
         copyFileSync(resolve(__dirname, 'public/.htaccess'), resolve(dist, '.htaccess'));
+        // GitHub Pages has no SPA rewrite; a 404.html copy of index.html keeps
+        // deep links and refreshes on client-side routes working.
         copyFileSync(resolve(dist, 'index.html'), resolve(dist, '404.html'));
       },
     },

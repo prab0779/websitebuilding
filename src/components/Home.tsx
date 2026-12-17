@@ -180,7 +180,7 @@ export const Home: React.FC<HomeProps> = () => {
               >
                 <WashiTape rotate={-5} color={GOLD} left={20} />
                 <img
-                  src="/ZORO_AOT_TRADING.png"
+                  src={`${import.meta.env.BASE_URL}ZORO_AOT_TRADING.png`}
                   alt="AOT:R Trading"
                   style={{
                     width: "100%",

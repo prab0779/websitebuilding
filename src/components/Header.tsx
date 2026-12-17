@@ -109,7 +109,7 @@ export const Header: React.FC = () => {
       >
         <div className="flex items-center justify-between px-5 py-3.5">
           <Link to="/" className="flex items-center">
-            <img src="/TradingCorpsLogo.png" className="h-8" alt="AOT:R Value Hub" />
+            <img src={`${import.meta.env.BASE_URL}TradingCorpsLogo.png`} className="h-8" alt="AOT:R Value Hub" />
           </Link>
 
           <nav className="hidden md:flex items-center gap-4">

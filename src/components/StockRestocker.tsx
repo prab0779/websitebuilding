@@ -146,7 +146,7 @@ export const StockRestocker: React.FC = () => {
     return (
       <>
         <img
-          src="/missing.png"
+          src={`${import.meta.env.BASE_URL}missing.png`}
           alt="Waiting for restock"
           className="w-16 h-16 object-contain mb-4 opacity-50"
         />
