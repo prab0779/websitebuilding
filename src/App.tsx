@@ -7,7 +7,6 @@ import { Home } from "./components/Home";
 import { ProtectedRoute } from "./components/ProtectedRoute";
 import { SideAds } from "./components/SideAds";
 import { ItemsProvider, useItemsContext } from "./contexts/ItemsContext";
-import ClickSpark from "./Shared/ClickSpark";
 import { OnlinePresenceProvider } from "./components/OnlinePresenceProvider";
 import GoogleAnalytics from "./components/GoogleAnalytics";
 
@@ -61,15 +60,7 @@ export default function App() {
   return (
     <OnlinePresenceProvider>
       <ItemsProvider>
-        <ClickSpark
-          sparkColor="#fff"
-          sparkSize={10}
-          sparkRadius={15}
-          sparkCount={8}
-          duration={400}
-        >
-          <AppContent />
-        </ClickSpark>
+        <AppContent />
       </ItemsProvider>
     </OnlinePresenceProvider>
   );
